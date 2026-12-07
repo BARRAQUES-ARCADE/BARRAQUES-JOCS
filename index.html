@@ -3,10 +3,191 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Barraques de Banyoles — Jocs</title>
+  <title>Barraques Arcade de Banyoles</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap');
+
+    :root {
+      --verd: #04683f;
+      --verd-fosc: #034d2e;
+      --verd-clar: #0a8551;
+      --crema: #fffdb0;
+      --crema-suau: #f4f1b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--crema);
+      font-family: "Archivo", system-ui, sans-serif;
+      background:
+        radial-gradient(120% 80% at 50% 20%, var(--verd-clar) 0%, var(--verd) 55%, var(--verd-fosc) 100%);
+    }
+
+    .contenidor {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 48px 22px 60px;
+    }
+
+    .capcalera {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 42px;
+    }
+
+    .etiqueta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0;
+      font-size: clamp(2.5rem, 8vw, 5.5rem);
+      line-height: 0.9;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .introduccio {
+      margin: 24px auto 0;
+      max-width: 680px;
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    .jocs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .targeta {
+      display: flex;
+      flex-direction: column;
+      min-height: 230px;
+      padding: 26px;
+      border: 1.5px solid rgba(255, 253, 176, 0.28);
+      border-radius: 18px;
+      background: rgba(3, 77, 46, 0.55);
+    }
+
+    .numero {
+      color: var(--crema-suau);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h2 {
+      margin: 16px 0 24px;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      line-height: 1.05;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .boto {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      margin-top: auto;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: var(--crema);
+      color: var(--verd-fosc);
+      font-weight: 800;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .boto:hover {
+      transform: translateY(-2px);
+      background: white;
+    }
+
+    .peu {
+      margin-top: 36px;
+      text-align: center;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 650px) {
+      .contenidor {
+        padding: 34px 16px 44px;
+      }
+
+      .jocs {
+        grid-template-columns: 1fr;
+      }
+
+      .targeta {
+        min-height: 190px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <h1>Barraques de Banyoles</h1>
-  <p>Benvinguts a la prova dels jocs!</p>
+  <main class="contenidor">
+    <header class="capcalera">
+      <div class="etiqueta">Barraques de Banyoles · Arcade</div>
+      <h1>Ei, mainada!</h1>
+
+      <p class="introduccio">
+        Les Barraques ja queden una mica enrere, però la festa encara ens còrrer
+        per les venes! Mentre esperem les Barraques 2027, us portem un tastet
+        de quatre jocs arcade perquè aneu escalfant motors.
+
+        Tant si esteu fent cua per anar a pixar, esperant un entrepà o fent una
+        pausa durant <strong>La Quina Liada</strong>, aquí teniu una petita
+        aventura barraquera per passar l’estona.
+
+        Feu bondat!
+      </p>
+    </header>
+
+    <section class="jocs" aria-label="Els quatre jocs arcade">
+      <article class="targeta">
+        <div class="numero">JOC 01</div>
+        <h2>Anant cap a Barraques</h2>
+        <a class="boto" href="anant-cap-a-barraques.html">Juga-hi!</a>
+      </article>
+
+      <article class="targeta">
+        <div class="numero">JOC 02</div>
+        <h2>Durant Barraques</h2>
+        <a class="boto" href="durant-les-barraques.html">Juga-hi!</a>
+      </article>
+
+      <article class="targeta">
+        <div class="numero">JOC 03</div>
+        <h2>Tornant de Barraques</h2>
+        <a class="boto" href="tornant-de-barraques.html">Juga-hi!</a>
+      </article>
+
+      <article class="targeta">
+        <div class="numero">JOC 04</div>
+        <h2>Arribant al llit</h2>
+        <a class="boto" href="arribant-al-llit.html">Juga-hi!</a>
+      </article>
+    </section>
+
+    <footer class="peu">
+      Que guanyi el millor!
+    </footer>
+  </main>
 </body>
 </html>
