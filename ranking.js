@@ -20,16 +20,42 @@
  const dec4=n=>({cossos:Math.floor(n/100000),segons:99999-(n%100000)});
  const cells=(t,n)=>t==='cossos'?(d=>`<td>${d.cossos}</td><td>${mmss(d.segons)}</td>`)(dec4(n)):`<td>${n}</td>`;
  const alias=()=>localStorage.getItem('br_alias');
+ let nega=false;
 
+ /* Quadre d'àlies dins la pàgina (no bloqueja el joc com ho feia prompt()) */
+ function demana(err){
+  return new Promise(res=>{
+   const o=document.createElement('div');
+   o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
+   o.innerHTML='<div style="background:#1b1030;color:#fff;border:3px solid #ffd34d;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center">'
+    +'<div style="font-size:20px;font-weight:800;margin-bottom:6px">🏆 Tria el teu àlies</div>'
+    +'<div style="font-size:13px;opacity:.85;margin-bottom:12px">3-16 caràcters. Sortirà als rànquings de tots els jocs.</div>'
+    +'<input id="brkIn" maxlength="16" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:10px;border-radius:10px;border:2px solid #fff;text-align:center">'
+    +'<div id="brkEr" style="color:#ff8a8a;font-size:13px;min-height:18px;margin:8px 0"></div>'
+    +'<button id="brkOk" style="font-size:17px;font-weight:800;padding:10px 20px;border-radius:10px;border:0;background:#ffd34d;color:#222;margin:0 4px;cursor:pointer">Desar</button>'
+    +'<button id="brkNo" style="font-size:15px;padding:10px 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;margin:0 4px;cursor:pointer">Ara no</button></div>';
+   ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(ev=>o.addEventListener(ev,e=>e.stopPropagation()));
+   document.body.appendChild(o);
+   const inp=o.querySelector('#brkIn');o.querySelector('#brkEr').textContent=err||'';
+   const fi=v=>{o.remove();res(v);};
+   o.querySelector('#brkOk').onclick=()=>{const v=inp.value.trim();if(v)fi(v);else o.querySelector('#brkEr').textContent='Escriu un àlies.';};
+   o.querySelector('#brkNo').onclick=()=>fi(null);
+   inp.addEventListener('keydown',e=>{if(e.key==='Enter')o.querySelector('#brkOk').click();});
+   setTimeout(()=>inp.focus(),50);
+  });
+ }
  async function triaAlias(){
   if(!sb){alert('El rànquing encara no està connectat.');return null;}
   if(alias())return alias();
+  let err='';
   while(true){
-   const a=prompt('Tria el teu àlies (3-16 caràcters, sense repetir):');
-   if(!a)return null;
-   const {data,error}=await sb.rpc('register_alias',{p_alias:a});
-   if(!error){localStorage.setItem('br_alias',a.trim());localStorage.setItem('br_token',data);pinta();return a.trim();}
-   alert(/alias_taken/.test(error.message)?"Aquest àlies ja existeix, tria'n un altre.":"Àlies no vàlid: 3-16 lletres, números, espais, punts, guions o _ .");
+   const a=await demana(err);
+   if(a===null){nega=true;return null;}
+   try{
+    const {data,error}=await sb.rpc('register_alias',{p_alias:a});
+    if(!error){localStorage.setItem('br_alias',a.trim());localStorage.setItem('br_token',data);nega=false;pinta();return a.trim();}
+    err=/alias_taken/.test(error.message)?"Aquest àlies ja existeix, tria'n un altre.":'Àlies no vàlid: 3-16 lletres, números, espais, punts, guions o _ .';
+   }catch(e){err='No hi ha connexió amb el rànquing. Torna-ho a provar.';}
   }
  }
  async function lloc(joc){
@@ -43,6 +69,14 @@
   const {error}=await sb.rpc('submit_score',{p_alias:a,p_token:localStorage.getItem('br_token'),p_game:joc,p_score:valor});
   if(error){console.warn('submit_score',error.message);return null;}
   pinta();return lloc(joc);
+ }
+ /* Crida única per als jocs: guarda la puntuació al final de la partida i mostra el lloc a l'element msgId */
+ async function fi(joc,valor,msgId){
+  await new Promise(r=>setTimeout(r,1000));
+  if(!sb||!(valor>0)||(!alias()&&nega))return;
+  let r=null;try{r=await guarda(joc,valor);}catch(e){console.warn(e);}if(!r)return;
+  const el=msgId&&document.getElementById(msgId);
+  if(el)el.textContent=el.textContent.replace(/ 🏆.*$/,'')+' 🏆 '+alias()+', ets el #'+r.pos+' de '+r.total+' al rànquing!';
  }
  const guardaCossos=(cossos,segons)=>guarda('joc4',enc4(cossos,segons));
 
@@ -67,12 +101,12 @@
   }
   const box=sec.querySelector('.teva-posicio');
   if(box&&!alias()&&!box.querySelector('.br-alias')){
-   const b=document.createElement('button');b.type='button';b.className='boto br-alias';b.textContent='Triar el meu àlies';b.onclick=triaAlias;box.appendChild(b);
+   const b=document.createElement('button');b.type='button';b.className='boto br-alias';b.textContent='Triar el meu àlies';b.onclick=()=>{nega=false;triaAlias();};box.appendChild(b);
   }else if(box&&alias()){const b=box.querySelector('.br-alias');if(b)b.remove();}
  }
  function pinta(){Object.keys(GAMES).forEach(pintaJoc);}
 
- window.BRK={triaAlias,guarda,guardaCossos,lloc,pinta};
+ window.BRK={triaAlias,guarda,guardaCossos,fi,enc4,lloc,pinta};
  document.addEventListener('DOMContentLoaded',()=>{
   if(!sb)return;
   pinta();
