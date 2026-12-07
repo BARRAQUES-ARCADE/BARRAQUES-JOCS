@@ -408,50 +408,48 @@
 
   <script>
     // Obrir i tancar les classificacions de cada joc
-    const botonsClassificacio = document.querySelectorAll("[data-classificacio]");
+  const botonsClassificacio = document.querySelectorAll("[data-classificacio]");
 
-    botonsClassificacio.forEach((boto) => {
-      boto.addEventListener("click", () => {
-        const id = boto.getAttribute("data-classificacio");
-        const panell = document.getElementById(id);
-        const jaObert = panell.classList.contains("oberta");
+  botonsClassificacio.forEach((boto) => {
+    boto.addEventListener("click", () => {
+      const id = boto.getAttribute("data-classificacio");
+      const panell = document.getElementById(id);
+      const jaObert = panell.classList.contains("oberta");
 
-        // Tanquem tots els panells abans d'obrir-ne un altre
-        document.querySelectorAll(".classificacio").forEach((element) => {
-          element.classList.remove("oberta");
-        });
-
-        botonsClassificacio.forEach((element) => {
-          element.setAttribute("aria-expanded", "false");
-        });
-
-        // Si estava tancat, l'obrim
-        if (!jaObert) {
-          panell.classList.add("oberta");
-          boto.setAttribute("aria-expanded", "true");
-          panell.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+      document.querySelectorAll(".classificacio").forEach((element) => {
+        element.classList.remove("oberta");
       });
-    });
 
-    // Desbloquejar el repte secret després de tres clics
-    const botoSecret = document.getElementById("botoSecret");
-    const repteSecret = document.getElementById("repteSecret");
-    let clics = 0;
+      botonsClassificacio.forEach((element) => {
+        element.setAttribute("aria-expanded", "false");
+      });
 
-    botoSecret.addEventListener("click", () => {
-      clics += 1;
-
-      if (clics >= 3) {
-        repteSecret.classList.add("mostrat");
-        botoSecret.textContent = "Repte descobert!";
-        botoSecret.disabled = true;
-        botoSecret.setAttribute("aria-expanded", "true");
-        repteSecret.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else {
-        botoSecret.textContent = Un altre clic... (${clics}/3);
+      if (!jaObert) {
+        panell.classList.add("oberta");
+        boto.setAttribute("aria-expanded", "true");
+        panell.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     });
+  });
+
+  // Desbloquejar el repte secret després de tres clics
+  const botoSecret = document.getElementById("botoSecret");
+  const repteSecret = document.getElementById("repteSecret");
+  let clics = 0;
+
+  botoSecret.addEventListener("click", () => {
+    clics += 1;
+
+    if (clics >= 3) {
+      repteSecret.classList.add("mostrat");
+      botoSecret.textContent = "Repte descobert!";
+      botoSecret.disabled = true;
+      botoSecret.setAttribute("aria-expanded", "true");
+      repteSecret.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
+      botoSecret.textContent = Un altre clic... (${clics}/3);
+    }
+  });
   </script>
 </body>
 </html>
