@@ -47,6 +47,8 @@
   #pad button.on,#pad button:active{background:#4f3b85;transform:translateY(3px);box-shadow:0 2px 0 #1f1736}
   #pad .up{grid-area:up}#pad .down{grid-area:down}#pad .left{grid-area:left}#pad .right{grid-area:right}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ranking.js"></script>
 </head>
 <body>
 <div id="app">
@@ -324,6 +326,7 @@ function startGame(){
   particles = []; floaters = []; shake = 0; eatT = -9999;
   spawnItem();
   state = "play";
+  window.__runStart = performance.now();
   $("ovStart").classList.remove("show");
   $("ovEnd").classList.remove("show");
   floaters.push({ x:CW/2, y:OY+C*4, text:"Va, cap al llit!", t0:performance.now(), big:true });
@@ -383,6 +386,7 @@ function die(kind){
   prev = snake.map(p=>({x:p.x,y:p.y}));
   queue = [];
   saveBest();
+  if (window.BRK) BRK.fi("joc4", BRK.enc4(snake.length, (performance.now()-(window.__runStart||performance.now()))/1000), "endMsg");
   try { if (navigator.vibrate) navigator.vibrate([60,40,90]); } catch(e){}
   const list = kind==="wall" ? MSG_WALL : MSG_SELF;
   showEnd(kind==="wall" ? "💥" : "🥨", kind==="wall" ? "PATAPAM!" : "FET UN NUS!", list[Math.floor(Math.random()*list.length)], 750);
@@ -393,6 +397,7 @@ function win(){
   deathT = performance.now();
   prev = snake.map(p=>({x:p.x,y:p.y}));
   saveBest();
+  if (window.BRK) BRK.fi("joc4", BRK.enc4(snake.length, (performance.now()-(window.__runStart||performance.now()))/1000), "endMsg");
   showEnd("🛏️", "HAS ARRIBAT AL LLIT!", "No queda ni un racó lliure a l'habitació. T'ho has menjat tot. Ara sí: bona nit.", 600);
 }
 
