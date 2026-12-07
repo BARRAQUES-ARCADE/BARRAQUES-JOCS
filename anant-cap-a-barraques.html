@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120c22">
+<title>Anant cap a Barraques · Barraques de Banyoles</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#120c22;color:#fff;overflow:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;touch-action:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  #stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#0b0820}
+  #c{position:absolute;left:0;top:0;display:block;touch-action:none;image-rendering:pixelated}
+  #pauseBtn{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:10px;border:2px solid #ffffff55;
+    background:#00000066;color:#fff;font-size:16px;z-index:3;cursor:pointer}
+  #controls{flex:none;display:grid;grid-template-columns:1fr 1fr .35fr 1.5fr;gap:8px;padding:8px 10px;background:#1c1430;
+    height:clamp(64px,15vh,112px)}
+  #controls button{border-radius:16px;border:3px solid #5a4690;background:#34275a;color:#ffd34d;font:inherit;font-weight:900;
+    font-size:clamp(20px,6vw,32px);touch-action:none;cursor:pointer;box-shadow:0 5px 0 #0d0918}
+  #controls button.on{transform:translateY(3px);box-shadow:0 2px 0 #0d0918;background:#4f3b85}
+  #bJump{grid-column:4/5;background:#b3245a!important;border-color:#ff6b8f!important;color:#fff!important;font-size:clamp(18px,5vw,28px)!important}
+  #bJump.on{background:#d8306f!important}
+  .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:16px;text-align:center;background:rgba(14,8,26,.84);z-index:5;overflow:auto}
+  .ov.show{display:flex}
+  .ov h1{margin:0;font-size:clamp(28px,8vmin,54px);line-height:1;font-weight:900;color:#ffd34d;text-shadow:3px 3px 0 #b3245a}
+  .ov h2{margin:0;font-size:clamp(22px,6.5vmin,40px);font-weight:900;color:#ff6b8f;text-shadow:2px 2px 0 #3a1430}
+  .ov p{margin:0;max-width:470px;font-size:clamp(12px,3.3vmin,16px);line-height:1.45;color:#e9e0ff}
+  .cta{padding:14px 34px;border-radius:14px;border:0;background:#ffd34d;color:#2b1640;font:inherit;font-weight:900;
+    font-size:clamp(16px,4.5vmin,22px);letter-spacing:1px;box-shadow:0 5px 0 #b8861b;cursor:pointer}
+  .cta:active{transform:translateY(3px);box-shadow:0 2px 0 #b8861b}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .chip{background:#2c2142;border:2px solid #45356a;border-radius:10px;padding:6px 12px;min-width:80px}
+  .chip b{display:block;font-size:clamp(18px,5vmin,26px)}
+  .chip span{display:block;font-size:10px;color:#b9a9dd;text-transform:uppercase;letter-spacing:.5px}
+  .big-emoji{font-size:clamp(36px,10vmin,60px);line-height:1}
+  .legend{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;text-align:left;font-size:clamp(11px,3vmin,14px);
+    background:#ffffff10;border:2px solid #ffffff22;border-radius:12px;padding:10px 14px;max-width:460px}
+  .legend b{color:#ffd34d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <button id="pauseBtn" aria-label="Pausa">⏸</button>
+
+    <div class="ov show" id="ovStart">
+      <div class="big-emoji">🍻🚶‍♂️🚶‍♀️🚶</div>
+      <h1>ANANT CAP A<br>BARRAQUES</h1>
+      <p>La colla ha quedat a casa teva. Ara us toca creuar Banyoles sencera fins a l'entrada de Barraques… i el camí està ple de capgrossos, gegants, cavallets, nens amb patinet i un drac amb molt mala llet.</p>
+      <div class="legend">
+        <b>◀ ▶</b><span>Caminar (o fletxes / A D)</span>
+        <b>SALTA</b><span>Mantén premut per saltar més (o espai / ↑)</span>
+        <b>📦 Caixes</b><span>Pica-les des de sota: barraquets, cerveses i ratafia</span>
+        <b>🍺 Cervesa</b><span>Se t'uneix un amic: aguantes un cop més</span>
+        <b>🥃 Ratafia</b><span>Uns segons invencible</span>
+      </div>
+      <button class="cta" id="btnStart">ANEM-HI!</button>
+    </div>
+
+    <div class="ov" id="ovPause">
+      <h2>PAUSA</h2>
+      <p>La colla espera. Algú ha anat a pixar.</p>
+      <button class="cta" id="btnResume">CONTINUAR</button>
+    </div>
+
+    <div class="ov" id="ovEnd">
+      <div class="big-emoji" id="endEmoji">🍻</div>
+      <h2 id="endTitle">FI</h2>
+      <p id="endMsg"></p>
+      <div class="stats">
+        <div class="chip"><b id="eScore">0</b><span>Punts</span></div>
+        <div class="chip"><b id="eCoins">0</b><span>Barraquets</span></div>
+        <div class="chip"><b id="eBest">0</b><span>Rècord</span></div>
+      </div>
+      <button class="cta" id="btnAgain">TORNAR-HI</button>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="bLeft" aria-label="Esquerra">◀</button>
+    <button id="bRight" aria-label="Dreta">▶</button>
+    <button id="bJump" aria-label="Salta">SALTA</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+// ====================== CONSTANTS ======================
+const T = 32;                // mida de rajola
+const LW = 272, LH = 15;     // amplada i alçada del nivell en rajoles
+const PIXH = LH*T;           // alçada del nivell en píxels
+const GOAL_X = 262;          // entrada de Barraques
+const START_TIME = 300;
+
+const ACC = 1900, FRIC = 1700, MAXV = 250, JUMPV = 650;
+const G_HOLD = 1250, G_UP = 2900, G_DOWN = 2300, MAXFALL = 900;
+
+const BARRAQUES = ["Handbol","Esperxats","Ei! Gent","Waterpolo","Fontcoberta","Caiac Polo","Frikis","La Falç","Viladepunk","Centre Excursionista"];
+const FRIEND_COLS = ["#d8263a","#2a9a6a","#3a7bd5","#ffb21f","#c77dff"];
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+// ====================== CANVAS ======================
+const stage = $("stage"), cv = $("c"), ctx = cv.getContext("2d");
+let VW = 800, VH = 480, SCALE = 1, DPR = 1, YOFF = 0;
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  DPR = Math.min(2.5, window.devicePixelRatio || 1);
+  SCALE = Math.min(h/PIXH, w/340);
+  VW = w/SCALE; VH = h/SCALE;
+  YOFF = Math.max(0, VH - PIXH);
+  cv.width = Math.max(1, Math.round(w*DPR)); cv.height = Math.max(1, Math.round(h*DPR));
+  cv.style.width = w + "px"; cv.style.height = h + "px";
+}
+window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", ()=>setTimeout(resize, 250));
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+resize();
+
+// ====================== NIVELL ======================
+// 0 buit · 1 terra · 2 maó · 3 caixa · 4 caixa buida · 5 bloc/pedra · 6 plataforma (només per dalt)
+const map = new Uint8Array(LW*LH);
+let boxes, coins, enemies, items, plats, signs, flags, fireballs, particles, popups, waters;
+const ZONES = [
+  { x0:0,   x1:48,  name:"casa",      label:"CARRERS DE CASA" },
+  { x0:48,  x1:110, name:"bars",      label:"ZONA DE BARS" },
+  { x0:110, x1:156, name:"placa",     label:"PLAÇA MAJOR" },
+  { x0:156, x1:212, name:"estany",    label:"CAMÍ DE L'ESTANY" },
+  { x0:212, x1:LW,  name:"barraques", label:"BARRAQUES!" }
+];
+function zoneAt(tx){ for (const z of ZONES) if (tx >= z.x0 && tx < z.x1) return z; return ZONES[ZONES.length-1]; }
+
+function tileAt(tx, ty){ if (tx < 0 || tx >= LW || ty < 0 || ty >= LH) return 0; return map[ty*LW + tx]; }
+function setT(tx, ty, t){ if (tx >= 0 && tx < LW && ty >= 0 && ty < LH) map[ty*LW + tx] = t; }
+function ground(x0, x1){ for (let x=x0; x<=x1; x++) for (let y=13; y<LH; y++) setT(x, y, 1); }
+function column(x, h){ for (let y=13-h; y<13; y++) setT(x, y, 5); }
+function plat(x, y, n){ for (let i=0;i<n;i++) setT(x+i, y, 6); }
+function brick(x, y, n){ for (let i=0;i<(n||1);i++) setT(x+i, y, 2); }
+function box(x, y, item){ setT(x, y, 3); boxes[x + "," + y] = { item, left: item === "multi" ? 6 : 1 }; }
+function coinRow(x, y, n){ for (let i=0;i<n;i++) coins.push({ x:(x+i)*T + T/2, y:y*T + T/2, taken:false }); }
+function coinArc(x, y, n){ for (let i=0;i<n;i++){ const k = (i/(n-1))*Math.PI; coins.push({ x:(x+i)*T + T/2, y:(y - Math.sin(k)*2)*T + T/2, taken:false }); } }
+function enemy(kind, x, y){
+  const S = { guitar:[26,38,45], patinet:[28,30,120], capgros:[34,36,38], cavallet:[34,38,60], gegant:[34,70,30], drac:[80,54,40] }[kind];
+  enemies.push({ kind, x:x*T + (T - S[0])/2, y:((y === undefined ? 13 : y))*T - S[1], w:S[0], h:S[1], vx:-S[2], vy:0, sp:S[2],
+    alive:true, dead:0, onGround:false, hp: kind === "drac" ? 3 : kind === "gegant" ? 2 : 1, hurtT:0, fireT:1.5, hopT:0.6, active:false, crown:true });
+}
+function sign(x, text, y){ signs.push({ x:x*T, y:(y || 13)*T, text }); }
+function flag(x){ flags.push({ x:x*T + T/2, reached:false }); }
+function water(x0, x1){ waters.push({ x0:x0*T, x1:(x1+1)*T }); }
+
+function buildLevel(){
+  map.fill(0);
+  boxes = {}; coins = []; enemies = []; items = []; plats = []; signs = []; flags = []; fireballs = []; particles = []; popups = []; waters = [];
+  // --- terra (amb forats)
+  [[0,33],[37,69],[73,87],[90,152],[156,164],[173,178],[189,LW-1]].forEach(([a,b])=>ground(a,b));
+
+  // --- CASA I CARRERS
+  sign(4, "CASA TEVA"); sign(11, "«NO TORNIS TARD» — LA MARE");
+  box(10, 9, "coin"); brick(12, 9); box(13, 9, "beer"); brick(14, 9); box(15, 9, "coin"); box(13, 5, "coin");
+  coinRow(17, 11, 3);
+  enemy("guitar", 21);
+  column(25, 2);
+  enemy("patinet", 30);
+  coinArc(33, 9, 5);
+  plat(39, 10, 5); coinRow(40, 8, 3);
+  enemy("guitar", 45);
+
+  // --- ZONA DE BARS
+  sign(49, "BAR EL DARRER GOT");
+  enemy("capgros", 52);
+  column(56, 3);
+  plat(59, 9, 4); coinRow(59, 7, 4);
+  brick(62, 9, 2); box(64, 9, "multi"); brick(65, 9, 2);
+  enemy("guitar", 66);
+  coinArc(69, 9, 5);
+  sign(74, "CAL RESSACA");
+  enemy("patinet", 77); enemy("cavallet", 81);
+  column(84, 1); column(85, 2); column(86, 3); column(87, 4);
+  column(90, 4); column(91, 3); column(92, 2); column(93, 1);
+  coinRow(87, 6, 4);
+  sign(95, "BAR TANT ME FA");
+  enemy("capgros", 98); enemy("guitar", 101);
+  coinRow(97, 10, 4);
+  brick(103, 9); box(104, 9, "beer"); brick(105, 9);
+  enemy("patinet", 107);
+
+  // --- PLAÇA MAJOR (els porxos)
+  flag(111);
+  sign(112, "PLAÇA MAJOR");
+  plat(115, 9, 10); plat(128, 9, 10); plat(141, 9, 9);
+  brick(118, 5); box(119, 5, "ratafia"); brick(120, 5);
+  coinRow(116, 8, 8); coinRow(129, 8, 8); coinRow(142, 8, 7);
+  enemy("gegant", 122); enemy("cavallet", 133, 9); enemy("patinet", 137);
+  enemy("guitar", 145, 9); enemy("capgros", 147);
+  column(148, 2);
+  coinArc(152, 9, 5);
+
+  // --- CAMÍ DE L'ESTANY
+  sign(158, "ESTANY DE BANYOLES");
+  water(165, 172); plat(167, 11, 3); coinRow(167, 9, 3);
+  enemy("cavallet", 176);
+  water(179, 188);
+  plats.push({ x:180*T, y:11*T, w:3*T, h:12, x0:179.4*T, x1:186*T, vx:70, dx:0 });
+  coinRow(181, 8, 5);
+  flag(191);
+  sign(192, "LES PESQUERES");
+  enemy("patinet", 197);
+  brick(199, 9); box(200, 9, "coin"); brick(201, 9); box(200, 5, "beer");
+  enemy("guitar", 203); enemy("capgros", 207);
+  plat(204, 9, 4); coinRow(204, 8, 4);
+
+  // --- BARRAQUES
+  sign(213, "BARRAQUES →");
+  enemy("gegant", 218); enemy("cavallet", 223);
+  box(221, 9, "coin"); box(222, 9, "ratafia"); box(223, 9, "coin");
+  coinRow(226, 10, 3);
+  sign(229, "COMPTE: EL DRAC DE BANYOLES");
+  enemy("drac", 242);
+  column(251, 1); column(252, 2); column(253, 3); column(254, 4);
+  coinRow(251, 7, 4);
+  sign(258, "ENTRADA");
+}
+
+// ====================== ESTAT ======================
+let state = "menu";
+let player, score, coinCount, lives, timeLeft, checkpoint, camX, tGame = 0, bestScore = 0, combo = 0, deathT = 0, winT = 0, endReason = "";
+const input = { left:false, right:false, jump:false, jumpPressed:false };
+
+function newPlayer(x, y){
+  return { x, y, w:40, h:40, vx:0, vy:0, onGround:false, face:1, coyote:0, jumpBuf:0, inv:0, star:0, friends:3, onPlat:null, walk:0 };
+}
+
+function startGame(){
+  buildLevel();
+  score = 0; coinCount = 0; lives = 3; timeLeft = START_TIME; combo = 0;
+  checkpoint = { x:3*T, y:13*T - 40 };
+  player = newPlayer(checkpoint.x, checkpoint.y);
+  camX = 0;
+  bestScore = parseInt(store.get("acb-best") || "0", 10) || 0;
+  state = "play";
+  ["ovStart","ovEnd","ovPause"].forEach(id=>$(id).classList.remove("show"));
+  popup(player.x + 20, player.y - 30, "Som-hi, colla!", "#ffd34d", 1.6);
+}
+
+function popup(x, y, text, color, life){ popups.push({ x, y, text, color: color || "#fff", t:0, life: life || 1 }); }
+function burst(x, y, cols, n){
+  for (let i=0;i<(n||12);i++){
+    const a = Math.random()*Math.PI*2, v = 80 + Math.random()*220;
+    particles.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 150, t:0, life:0.5 + Math.random()*0.5, c:cols[i % cols.length], s:3 + Math.random()*3 });
+  }
+}
+function addScore(n, x, y){ score += n; if (x !== undefined) popup(x, y, "+" + n, "#fff", 0.8); }
+function addCoin(x, y){
+  coinCount++; score += 100;
+  if (coinCount % 50 === 0){ lives++; popup(x, y - 20, "VIDA EXTRA!", "#7dff7a", 1.4); }
+}
+
+// ====================== COL·LISIONS AMB EL MAPA ======================
+function solid(t){ return t >= 1 && t <= 5; }
+function solidAt(tx, ty){ if (tx < 0) return true; if (tx >= LW) return true; if (ty < 0) return false; return solid(tileAt(tx, ty)); }
+
+function moveBody(b, dt, isPlayer){
+  // horitzontal
+  b.x += b.vx*dt;
+  const top = Math.floor(b.y/T), bot = Math.floor((b.y + b.h - 0.01)/T);
+  let hitWall = false;
+  if (b.vx > 0){
+    const c = Math.floor((b.x + b.w - 0.01)/T);
+    for (let r=top; r<=bot; r++) if (solidAt(c, r)){ b.x = c*T - b.w; b.vx = 0; hitWall = true; break; }
+  } else if (b.vx < 0){
+    const c = Math.floor(b.x/T);
+    for (let r=top; r<=bot; r++) if (solidAt(c, r)){ b.x = (c+1)*T; b.vx = 0; hitWall = true; break; }
+  }
+  // vertical
+  const prevBottom = b.y + b.h;
+  b.y += b.vy*dt;
+  b.onGround = false;
+  const l = Math.floor((b.x + 2)/T), rr2 = Math.floor((b.x + b.w - 2)/T);
+  let headHit = null;
+  if (b.vy > 0){
+    const r = Math.floor((b.y + b.h)/T);
+    for (let c=l; c<=rr2; c++){
+      const t = tileAt(c, r);
+      if (solid(t) || (t === 6 && prevBottom <= r*T + 1)){ b.y = r*T - b.h; b.vy = 0; b.onGround = true; break; }
+    }
+  } else if (b.vy < 0){
+    const r = Math.floor(b.y/T);
+    const cx = Math.floor((b.x + b.w/2)/T);
+    const order = [cx].concat([l, rr2].filter(c => c !== cx));
+    for (const c of order){
+      if (solidAt(c, r) && r >= 0){ b.y = (r+1)*T; b.vy = 0; headHit = { c, r }; break; }
+    }
+  }
+  // plataformes mòbils (barca de rem)
+  b.onPlat = null;
+  if (b.vy >= 0){
+    for (const p of plats){
+      if (b.x + b.w > p.x + 2 && b.x < p.x + p.w - 2 && prevBottom <= p.y + 2 && b.y + b.h >= p.y){
+        b.y = p.y - b.h; b.vy = 0; b.onGround = true; b.onPlat = p;
+      }
+    }
+  }
+  return { hitWall, headHit };
+}
+
+function hitBlock(c, r){
+  const t = tileAt(c, r);
+  // enemics a sobre del bloc: volen pels aires
+  for (const e of enemies){
+    if (e.alive && e.x + e.w > c*T && e.x < (c+1)*T && Math.abs(e.y + e.h - r*T) < 4){ killEnemy(e, true); addScore(200, e.x, e.y); }
+  }
+  if (t === 3){
+    const key = c + "," + r, bx = boxes[key];
+    const it = bx ? bx.item : "coin";
+    bumpTile(c, r);
+    if (it === "coin" || it === "multi"){
+      addCoin(c*T + T/2, r*T);
+      particles.push({ coin:true, x:c*T + T/2, y:r*T - 10, vx:0, vy:-380, t:0, life:0.45 });
+      if (it === "multi" && bx){ bx.left--; if (bx.left > 0) return; }
+      setT(c, r, 4);
+    } else {
+      items.push({ kind:it, x:c*T + 4, y:r*T, w:24, h:28, vx:0, vy:0, rise:T, onGround:false });
+      setT(c, r, 4);
+    }
+  } else if (t === 2){
+    setT(c, r, 0);
+    addScore(50);
+    for (let i=0;i<4;i++) particles.push({ brick:true, x:c*T + T/2, y:r*T + T/2, vx:(i%2 ? 1 : -1)*(80 + Math.random()*60), vy:-300 - (i<2 ? 150 : 0), t:0, life:1.2 });
+  } else {
+    bumpTile(c, r);
+  }
+}
+const bumps = [];
+function bumpTile(c, r){ bumps.push({ c, r, t:0 }); }
+
+// ====================== ENEMICS ======================
+function killEnemy(e, flip){
+  e.alive = false; e.dead = 0; e.flip = !!flip;
+  if (flip){ e.vy = -380; e.vx = 60*(Math.random() < 0.5 ? -1 : 1); }
+}
+
+function updateEnemy(e, dt){
+  if (!e.active){ if (e.x < camX + VW + 64) e.active = true; else return; }
+  if (!e.alive){
+    e.dead += dt;
+    if (e.flip){ e.vy += G_DOWN*dt; e.x += e.vx*dt; e.y += e.vy*dt; }
+    return;
+  }
+  if (e.hurtT > 0) e.hurtT -= dt;
+  e.vy = Math.min(MAXFALL, e.vy + G_DOWN*dt);
+  if (e.kind === "cavallet"){
+    e.hopT -= dt;
+    if (e.onGround && e.hopT <= 0){ e.vy = -520; e.hopT = 1.1; }
+  }
+  if (e.kind === "drac"){
+    const dx = (player.x + player.w/2) - (e.x + e.w/2);
+    if (Math.abs(dx) < 520){
+      e.fireT -= dt;
+      if (e.fireT <= 0){
+        e.fireT = e.hp === 3 ? 2.2 : e.hp === 2 ? 1.7 : 1.25;
+        const dir = Math.sign(dx) || -1;
+        fireballs.push({ x:e.x + (dir > 0 ? e.w : 0), y:e.y + 16, vx:dir*230, t:0 });
+      }
+    }
+    // no surt de l'escenari
+    if (e.x < 230*T) e.vx = Math.abs(e.vx);
+    if (e.x > 248*T) e.vx = -Math.abs(e.vx);
+  }
+  const res = moveBody(e, dt, false);
+  if (res.hitWall){ e.vx = (e.vx === 0 ? (Math.random()<0.5 ? -1 : 1) : -Math.sign(e.vx)) * e.sp; }
+  if (e.vx === 0) e.vx = -e.sp;
+  // gira a les vores (no es tiren pels forats)
+  if (e.onGround && e.kind !== "cavallet"){
+    const fx = e.vx > 0 ? e.x + e.w + 1 : e.x - 1;
+    const below = tileAt(Math.floor(fx/T), Math.floor((e.y + e.h + 2)/T));
+    const onMoving = !!e.onPlat;
+    if (!solid(below) && below !== 6 && !onMoving) e.vx = -e.vx;
+  }
+  if (e.y > PIXH + 100) e.alive = false;
+}
+
+// ====================== JUGADOR ======================
+function hurt(){
+  if (player.inv > 0 || player.star > 0 || state !== "play") return;
+  if (player.friends > 2){
+    player.friends--;
+    player.inv = 1.8;
+    popup(player.x + 20, player.y - 20, "Un amic se'n va a dormir!", "#ff6b8f", 1.4);
+    burst(player.x + 20, player.y + 10, ["#ffffff","#ff6b8f"], 10);
+  } else loseLife("hit");
+}
+function loseLife(why){
+  if (state !== "play") return;
+  state = "dying"; deathT = 0; endReason = why;
+  player.vy = -560; player.vx = 0;
+  lives--;
+}
+function respawn(){
+  if (lives <= 0){ gameOver(false); return; }
+  player = newPlayer(checkpoint.x, checkpoint.y);
+  player.inv = 2;
+  camX = Math.max(0, player.x - VW*0.35);
+  fireballs = [];
+  state = "play";
+  popup(player.x + 20, player.y - 30, "Tornem-hi!", "#ffd34d", 1.2);
+}
+
+function updatePlayer(dt){
+  const p = player;
+  const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (dir){
+    const a = (Math.sign(p.vx) === -dir && p.vx !== 0) ? ACC*1.8 : ACC;
+    p.vx = clamp(p.vx + dir*a*dt, -MAXV, MAXV);
+    p.face = dir;
+  } else {
+    const f = FRIC*dt;
+    p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx)*f;
+  }
+  if (input.jumpPressed){ p.jumpBuf = 0.13; input.jumpPressed = false; }
+  p.jumpBuf -= dt; p.coyote -= dt;
+  if (p.onGround) p.coyote = 0.1;
+  if (p.jumpBuf > 0 && p.coyote > 0){
+    p.vy = -JUMPV - Math.abs(p.vx)*0.12; p.jumpBuf = 0; p.coyote = 0; p.onGround = false;
+  }
+  const g = p.vy < 0 ? (input.jump ? G_HOLD : G_UP) : G_DOWN;
+  p.vy = Math.min(MAXFALL, p.vy + g*dt);
+  if (p.onPlat) p.x += p.onPlat.dx;
+  const res = moveBody(p, dt, true);
+  if (res.headHit) hitBlock(res.headHit.c, res.headHit.r);
+  if (p.onGround) combo = 0;
+  if (p.x < camX) { p.x = camX; if (p.vx < 0) p.vx = 0; }
+  p.walk += Math.abs(p.vx)*dt;
+  if (p.inv > 0) p.inv -= dt;
+  if (p.star > 0) p.star -= dt;
+  if (p.y > PIXH + 20){ loseLife("fall"); return; }
+
+  // monedes (barraquets)
+  for (const c of coins){
+    if (!c.taken && Math.abs(c.x - (p.x + p.w/2)) < 22 && Math.abs(c.y - (p.y + p.h/2)) < 26){
+      c.taken = true; addCoin(c.x, c.y);
+      particles.push({ spark:true, x:c.x, y:c.y, t:0, life:0.3 });
+    }
+  }
+  // objectes
+  for (const it of items){
+    if (it.got) continue;
+    if (it.rise > 0) continue;
+    if (p.x < it.x + it.w && p.x + p.w > it.x && p.y < it.y + it.h && p.y + p.h > it.y){
+      it.got = true;
+      if (it.kind === "beer"){
+        if (p.friends < 5){ p.friends++; popup(p.x + 20, p.y - 24, "S'uneix un amic a la colla!", "#ffd34d", 1.5); }
+        else popup(p.x + 20, p.y - 24, "Massa colla! +1000", "#ffd34d", 1.2);
+        addScore(1000);
+        burst(p.x + 20, p.y + 10, ["#ffd34d","#ffffff"], 14);
+      } else if (it.kind === "ratafia"){
+        p.star = 8; addScore(1000);
+        popup(p.x + 20, p.y - 24, "RATAFIA! INVENCIBLES!", "#ff6b8f", 1.6);
+      }
+    }
+  }
+  // enemics
+  for (const e of enemies){
+    if (!e.alive || !e.active) continue;
+    if (p.x < e.x + e.w && p.x + p.w > e.x && p.y < e.y + e.h && p.y + p.h > e.y){
+      if (p.star > 0){
+        killEnemy(e, true); combo++; addScore(200*combo, e.x, e.y);
+        burst(e.x + e.w/2, e.y + e.h/2, ["#ff6b8f","#ffd34d","#7fe7ff"], 10);
+        continue;
+      }
+      const stomp = p.vy > 0 && (p.y + p.h) - e.y < Math.min(22, e.h*0.6);
+      if (stomp){
+        p.vy = input.jump ? -620 : -420;
+        p.y = e.y - p.h;
+        combo++;
+        if (e.kind === "drac"){
+          if (e.hurtT > 0) continue;
+          e.hp--; e.hurtT = 0.9;
+          burst(e.x + e.w/2, e.y, ["#7dff7a","#ffd34d"], 12);
+          if (e.hp <= 0){
+            killEnemy(e, true); addScore(5000, e.x, e.y - 20);
+            popup(e.x + e.w/2, e.y - 50, "HAS VENÇUT EL DRAC DE BANYOLES!", "#7dff7a", 2.4);
+            fireballs = [];
+          } else popup(e.x + e.w/2, e.y - 30, ["Auu!", "Encara en vol més!"][e.hp - 1] || "Auu!", "#fff", 1);
+        } else if (e.kind === "gegant" && e.hp > 1){
+          e.hp--; e.crown = false; e.sp *= 2.2; e.vx = Math.sign(e.vx || -1)*e.sp;
+          addScore(200, e.x, e.y);
+          popup(e.x + e.w/2, e.y - 20, "La corona!", "#ffd34d", 1);
+        } else {
+          killEnemy(e, false); addScore(200*combo, e.x, e.y);
+        }
+      } else if (!(e.kind === "drac" && e.hurtT > 0.6)) {
+        hurt();
+        if (state !== "play") return;
+      }
+    }
+  }
+  // boles de foc
+  for (const f of fireballs){
+    if (Math.abs(f.x - (p.x + p.w/2)) < 24 && Math.abs(f.y - (p.y + p.h/2)) < 22){
+      if (p.star <= 0){ hurt(); f.dead = true; if (state !== "play") return; }
+    }
+  }
+  // banderes (punts de control)
+  for (const fl of flags){
+    if (!fl.reached && p.x > fl.x){
+      fl.reached = true; checkpoint = { x:fl.x - 10, y:13*T - 40 };
+      popup(fl.x, 8*T, "PUNT DE CONTROL!", "#7fe7ff", 1.4);
+      addScore(500);
+    }
+  }
+  // arribada
+  if (p.x + p.w > GOAL_X*T + 10){
+    state = "win"; winT = 0;
+    addScore(Math.floor(timeLeft)*10);
+    popup(p.x, p.y - 40, "BARRAQUES!!!", "#ffd34d", 2.5);
+    burst(p.x + 20, p.y, ["#ff4d6d","#ffd34d","#4dd2ff","#7dff7a","#c77dff"], 40);
+  }
+}
+
+function gameOver(win){
+  state = "over";
+  if (score > bestScore){ bestScore = score; store.set("acb-best", String(score)); }
+  $("eScore").textContent = score.toLocaleString("ca");
+  $("eCoins").textContent = coinCount;
+  $("eBest").textContent = bestScore.toLocaleString("ca");
+  if (win){
+    $("endEmoji").textContent = "🎉🍻";
+    $("endTitle").textContent = "HEU ARRIBAT A BARRAQUES!";
+    $("endMsg").textContent = "La colla sencera (o el que en queda: " + player.friends + " amics) ha arribat a l'entrada. Bonus de temps inclòs. Ara toca la part difícil: tornar.";
+  } else {
+    $("endEmoji").textContent = "🛌";
+    $("endTitle").textContent = "LA COLLA S'HA RETIRAT";
+    $("endMsg").textContent = endReason === "fall" ? "Heu caigut on no tocava. Barraques haurà d'esperar a l'any que ve." :
+      endReason === "time" ? "Se us ha fet de dia pel camí. Barraques ja ha tancat." :
+      "Els capgrossos, gegants i companyia us han guanyat. Barraques haurà d'esperar.";
+  }
+  $("ovEnd").classList.add("show");
+}
+
+// ====================== ACTUALITZACIÓ ======================
+function update(dt){
+  tGame += dt;
+  for (const p of plats){
+    const nx = clamp(p.x + p.vx*dt, p.x0, p.x1);
+    if (nx === p.x0 || nx === p.x1) p.vx = -p.vx;
+    p.dx = nx - p.x; p.x = nx;
+  }
+  if (state === "play"){
+    timeLeft -= dt;
+    if (timeLeft <= 0){ timeLeft = 0; loseLife("time"); }
+    updatePlayer(dt);
+  } else if (state === "dying"){
+    deathT += dt;
+    player.vy += G_DOWN*dt; player.y += player.vy*dt;
+    if (deathT > 1.4) respawn();
+  } else if (state === "win"){
+    winT += dt;
+    player.vx = 120; player.face = 1;
+    player.vy = Math.min(MAXFALL, player.vy + G_DOWN*dt);
+    moveBody(player, dt, true);
+    player.walk += 120*dt;
+    if (winT > 2.2){ gameOver(true); }
+  }
+  for (const e of enemies) updateEnemy(e, dt);
+  for (const it of items){
+    if (it.got) continue;
+    if (it.rise > 0){ const d = Math.min(it.rise, 60*dt); it.y -= d; it.rise -= d; if (it.rise <= 0) it.vx = it.kind === "ratafia" ? 130 : 90; continue; }
+    it.vy = Math.min(MAXFALL, it.vy + G_DOWN*dt);
+    const res = moveBody(it, dt, false);
+    if (res.hitWall) it.vx = -(Math.sign(it.vx) || 1)*(it.kind === "ratafia" ? 130 : 90);
+    if (it.kind === "ratafia" && it.onGround) it.vy = -520;
+    if (it.y > PIXH + 50) it.got = true;
+  }
+  for (const f of fireballs){
+    f.t += dt; f.x += f.vx*dt;
+    if (solidAt(Math.floor(f.x/T), Math.floor(f.y/T)) || f.t > 3) f.dead = true;
+  }
+  fireballs = fireballs.filter(f => !f.dead);
+  for (const b of bumps) b.t += dt;
+  for (let i=bumps.length-1;i>=0;i--) if (bumps[i].t > 0.2) bumps.splice(i,1);
+  // càmera
+  if (player){
+    const target = player.x + player.w/2 - VW*0.4;
+    camX += (target - camX)*Math.min(1, dt*8);
+    camX = clamp(camX, 0, LW*T - VW);
+  }
+}
+
+// ====================== DIBUIX ======================
+function rr(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function hash(n){ const s = Math.sin(n*127.1 + 311.7)*43758.5453; return s - Math.floor(s); }
+
+function drawBackground(){
+  const g = ctx.createLinearGradient(0, 0, 0, VH);
+  g.addColorStop(0, "#0b0820"); g.addColorStop(1, "#3a1a5a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  for (let i=0;i<70;i++){
+    const x = ((hash(i)*VW*3 - camX*0.03) % VW + VW) % VW, y = hash(i+40)*(YOFF + PIXH*0.5);
+    ctx.fillStyle = Math.sin(tGame*2 + i) > 0.5 ? "#fff" : "#8f86b8"; ctx.fillRect(x, y, 2, 2);
+  }
+  ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.arc(VW*0.8, YOFF + 60, 22, 0, Math.PI*2); ctx.fill();
+  // Rocacorba
+  const off = camX*0.08, base = YOFF + PIXH - 140;
+  ctx.fillStyle = "#1e1436";
+  ctx.beginPath(); ctx.moveTo(0, VH);
+  for (let x=0; x<=VW+20; x+=20){ const wx = x + off; ctx.lineTo(x, base - 40 - Math.sin(wx*0.004)*40 - Math.sin(wx*0.012)*14 - Math.max(0, 70 - Math.abs(((wx % 2400)+2400)%2400 - 1200)*0.12)); }
+  ctx.lineTo(VW, VH); ctx.closePath(); ctx.fill();
+  // capa per zona
+  const midTile = Math.floor((camX + VW/2)/T);
+  const zone = zoneAt(midTile).name;
+  const off2 = camX*0.35, by = YOFF + 13*T;
+  for (let k=Math.floor(off2/120)-1; k<Math.floor(off2/120) + VW/120 + 2; k++){
+    const x = k*120 - off2;
+    const wx = (k*120)/0.35;              // posició aproximada en el món
+    const z = zoneAt(Math.floor((wx*0.35 + 0)/T*0 + (camX + x)/T)).name;
+    drawBuilding(z, x, by, k);
+  }
+  void zone;
+}
+function drawBuilding(z, x, by, k){
+  const h = 110 + hash(k)*90, w = 100;
+  if (z === "casa" || z === "bars"){
+    ctx.fillStyle = ["#2a2044","#33264f","#2a2a4a","#3a2440"][((k%4)+4)%4];
+    ctx.fillRect(x, by - h, w, h);
+    ctx.fillStyle = "#1c1430"; ctx.beginPath(); ctx.moveTo(x - 6, by - h); ctx.lineTo(x + w/2, by - h - 26); ctx.lineTo(x + w + 6, by - h); ctx.fill();
+    for (let wy=by - h + 14; wy < by - 30; wy += 26) for (let wx=x + 12; wx < x + w - 14; wx += 26){
+      ctx.fillStyle = hash(k*13 + wy + wx) > 0.5 ? "rgba(255,220,120,0.8)" : "rgba(40,30,70,1)"; ctx.fillRect(wx, wy, 12, 14);
+    }
+    if (z === "bars" && hash(k+7) > 0.35){
+      ctx.fillStyle = "rgba(255,90,140,0.9)"; ctx.font = "900 11px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(["BAR","OBERT","CERVESA","TAPES","XUPITS"][((k%5)+5)%5], x + w/2, by - 36);
+      ctx.fillStyle = "rgba(255,200,90,0.35)"; ctx.fillRect(x + 10, by - 28, w - 20, 28);
+    }
+  } else if (z === "placa"){
+    ctx.fillStyle = "#3a2c48"; ctx.fillRect(x, by - h, w + 20, h);
+    ctx.fillStyle = "rgba(255,220,120,0.7)";
+    for (let wy=by - h + 14; wy < by - 70; wy += 26) for (let wx=x + 12; wx < x + w; wx += 24) ctx.fillRect(wx, wy, 10, 14);
+    ctx.fillStyle = "#140e22";
+    for (let ax=x + 4; ax < x + w + 10; ax += 28){ ctx.beginPath(); ctx.moveTo(ax, by); ctx.lineTo(ax, by - 40); ctx.arc(ax + 11, by - 40, 11, Math.PI, 0); ctx.lineTo(ax + 22, by); ctx.fill(); }
+    if (((k%6)+6)%6 === 2){ // campanar de Sant Esteve
+      ctx.fillStyle = "#2a2040"; ctx.fillRect(x + 30, by - h - 120, 44, 120);
+      ctx.beginPath(); ctx.moveTo(x + 26, by - h - 120); ctx.lineTo(x + 52, by - h - 156); ctx.lineTo(x + 78, by - h - 120); ctx.fill();
+      ctx.fillStyle = "rgba(255,220,120,0.6)"; ctx.fillRect(x + 44, by - h - 104, 16, 20);
+    }
+  } else if (z === "estany"){
+    ctx.fillStyle = "#24507a"; ctx.fillRect(x, by - 50, 122, 60);
+    ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(x + ((tGame*20 + k*40) % 100), by - 36, 20, 2);
+    ctx.fillStyle = "#1f4a2e"; ctx.beginPath(); ctx.arc(x + 30, by - 70, 26, 0, Math.PI*2); ctx.arc(x + 80, by - 64, 20, 0, Math.PI*2); ctx.fill();
+    if (((k%3)+3)%3 === 1){ // pesquera
+      ctx.fillStyle = "#8a5a30"; ctx.fillRect(x + 40, by - 54, 40, 4);
+      ctx.fillStyle = "#a96f3e"; ctx.fillRect(x + 46, by - 72, 28, 18);
+      ctx.fillStyle = "#6b3f22"; ctx.beginPath(); ctx.moveTo(x + 42, by - 72); ctx.lineTo(x + 60, by - 84); ctx.lineTo(x + 78, by - 72); ctx.fill();
+    }
+  } else {
+    // Barraques: escenaris amb noms de les barraques
+    ctx.fillStyle = "#24163a"; ctx.fillRect(x, by - 150, 116, 150);
+    ctx.fillStyle = "#ffd34d"; ctx.font = "900 11px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(BARRAQUES[((k % BARRAQUES.length)+BARRAQUES.length) % BARRAQUES.length].toUpperCase(), x + 58, by - 130);
+    ctx.fillStyle = "rgba(255,240,180,0.12)";
+    const sw = Math.sin(tGame*1.5 + k)*30;
+    ctx.beginPath(); ctx.moveTo(x + 58, by - 150); ctx.lineTo(x + 30 + sw, by); ctx.lineTo(x + 86 + sw, by); ctx.fill();
+    ctx.fillStyle = "#120a1e";
+    for (let h2=0; h2<5; h2++){ ctx.beginPath(); ctx.arc(x + 12 + h2*24, by - 6 - Math.abs(Math.sin(tGame*5 + h2 + k))*6, 10, 0, Math.PI*2); ctx.fill(); }
+  }
+}
+
+function zoneCols(name){
+  return {
+    casa:      { top:"#a9a9b8", body:"#4a4a58", line:"#6c6c7a" },
+    bars:      { top:"#b8a07a", body:"#4a3a30", line:"#7a6450" },
+    placa:     { top:"#c9b48c", body:"#5a4a3a", line:"#8a7458" },
+    estany:    { top:"#5fa23d", body:"#7a5530", line:"#3f7a2a" },
+    barraques: { top:"#e0a24a", body:"#3c2552", line:"#ffd34d" }
+  }[name];
+}
+
+function drawTiles(){
+  const c0 = Math.max(0, Math.floor(camX/T) - 1), c1 = Math.min(LW - 1, Math.floor((camX + VW)/T) + 1);
+  // aigua de l'estany
+  for (const w of waters){
+    if (w.x1 < camX || w.x0 > camX + VW) continue;
+    const x = w.x0 - camX, y = YOFF + 13*T + 10;
+    ctx.fillStyle = "#2f6fae"; ctx.fillRect(x, y, w.x1 - w.x0, PIXH);
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    for (let i=0; i<w.x1 - w.x0; i+=16) ctx.fillRect(x + i + Math.sin(tGame*3 + i)*3, y + 2, 8, 2);
+  }
+  for (let c=c0; c<=c1; c++){
+    const zc = zoneCols(zoneAt(c).name);
+    for (let r=0; r<LH; r++){
+      const t = map[r*LW + c];
+      if (!t) continue;
+      let x = c*T - camX, y = YOFF + r*T;
+      const bump = bumps.find(b => b.c === c && b.r === r);
+      if (bump) y -= Math.sin(bump.t/0.2*Math.PI)*8;
+      if (t === 1){
+        const top = tileAt(c, r-1) === 0 || tileAt(c, r-1) === 6;
+        ctx.fillStyle = zc.body; ctx.fillRect(x, y, T, T);
+        ctx.fillStyle = zc.line; ctx.fillRect(x, y + T - 2, T, 2); ctx.fillRect(x + ((r%2) ? 0 : T/2), y, 2, T);
+        if (top){ ctx.fillStyle = zc.top; ctx.fillRect(x, y, T, 8); ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x, y, T, 2); }
+      } else if (t === 2){
+        ctx.fillStyle = "#c0603a"; ctx.fillRect(x, y, T, T);
+        ctx.fillStyle = "#7a3418";
+        ctx.fillRect(x, y + T/2 - 1, T, 2); ctx.fillRect(x, y + T - 2, T, 2);
+        ctx.fillRect(x + T/2 - 1, y, 2, T/2); ctx.fillRect(x + 6, y + T/2, 2, T/2); ctx.fillRect(x + T - 8, y + T/2, 2, T/2);
+        ctx.fillStyle = "rgba(255,255,255,0.15)"; ctx.fillRect(x, y, T, 2);
+      } else if (t === 3){
+        const glow = 0.75 + Math.sin(tGame*5)*0.25;
+        ctx.fillStyle = "#f2b632"; ctx.fillRect(x, y, T, T);
+        ctx.fillStyle = "#b8861b"; ctx.fillRect(x, y + T - 3, T, 3); ctx.fillRect(x + T - 3, y, 3, T);
+        ctx.fillStyle = "rgba(255,255,255," + (0.5*glow) + ")"; ctx.fillRect(x, y, T, 3); ctx.fillRect(x, y, 3, T);
+        ctx.fillStyle = "#5a2a10"; ctx.font = "900 20px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("?", x + T/2, y + T/2 + 1);
+        ctx.fillStyle = "#5a2a10"; [[4,4],[T-6,4],[4,T-6],[T-6,T-6]].forEach(([a,b])=>ctx.fillRect(x+a, y+b, 2, 2));
+      } else if (t === 4){
+        ctx.fillStyle = "#7a5a3a"; ctx.fillRect(x, y, T, T);
+        ctx.fillStyle = "#4a3420"; ctx.fillRect(x, y + T - 3, T, 3); ctx.fillRect(x + T - 3, y, 3, T);
+        [[4,4],[T-6,4],[4,T-6],[T-6,T-6]].forEach(([a,b])=>ctx.fillRect(x+a, y+b, 2, 2));
+      } else if (t === 5){
+        // barrils de cervesa apilats
+        ctx.fillStyle = "#b9c1ca"; rr(x + 2, y + 1, T - 4, T - 2, 4); ctx.fill();
+        ctx.fillStyle = "#eef3f7"; ctx.fillRect(x + 6, y + 4, 3, T - 8);
+        ctx.fillStyle = "#59616b"; ctx.fillRect(x + 2, y + 9, T - 4, 2); ctx.fillRect(x + 2, y + T - 11, T - 4, 2);
+        ctx.fillStyle = "#d6283c"; ctx.fillRect(x + T/2 - 3, y + 13, 6, 6);
+      } else if (t === 6){
+        const zn = zoneAt(c).name;
+        if (zn === "placa"){
+          ctx.fillStyle = "#b89a6a"; ctx.fillRect(x, y, T, 10);
+          ctx.fillStyle = "#7a6450"; ctx.fillRect(x, y + 8, T, 2);
+          if (c % 3 === 0){ ctx.fillStyle = "rgba(90,70,55,0.9)"; ctx.fillRect(x + 12, y + 10, 8, (13 - r)*T - 10); }
+          ctx.fillStyle = "rgba(20,14,34,0.55)"; ctx.beginPath(); ctx.arc(x + T/2 + (c%3===1 ? 0 : 0), y + 10, 0, 0, 0); ctx.fill();
+        } else if (zn === "estany"){
+          ctx.fillStyle = "#a06a3a"; ctx.fillRect(x, y, T, 9);
+          ctx.fillStyle = "#6b4325"; ctx.fillRect(x + 4, y + 9, 4, PIXH); ctx.fillRect(x + T - 8, y + 9, 4, PIXH);
+        } else {
+          // tendal de bar (ratlles)
+          for (let i=0;i<4;i++){ ctx.fillStyle = i%2 ? "#ffffff" : "#d8263a"; ctx.fillRect(x + i*8, y, 8, 10); }
+          ctx.fillStyle = "#7a1a2a"; ctx.beginPath();
+          for (let i=0;i<4;i++){ ctx.moveTo(x + i*8, y + 10); ctx.lineTo(x + i*8 + 4, y + 15); ctx.lineTo(x + i*8 + 8, y + 10); }
+          ctx.fill();
+        }
+      }
+    }
+  }
+  // barca de rem
+  for (const p of plats){
+    const x = p.x - camX, y = YOFF + p.y;
+    ctx.fillStyle = "#e9e2cc"; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + p.w + 4, y); ctx.lineTo(x + p.w - 8, y + 14); ctx.lineTo(x + 8, y + 14); ctx.fill();
+    ctx.fillStyle = "#2a6fd8"; ctx.fillRect(x + 4, y + 4, p.w - 8, 3);
+    ctx.strokeStyle = "#e9e2cc"; ctx.lineWidth = 2;
+    const oar = Math.sin(tGame*4)*6;
+    ctx.beginPath(); ctx.moveTo(x + 12, y + 4); ctx.lineTo(x - 10, y + 22 + oar); ctx.moveTo(x + p.w - 12, y + 4); ctx.lineTo(x + p.w + 10, y + 22 - oar); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 8px system-ui"; ctx.textAlign = "center"; ctx.fillText("REM BANYOLES", x + p.w/2, y + 24);
+  }
+}
+
+function drawSigns(){
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const s of signs){
+    const x = s.x - camX + T/2, y = YOFF + s.y;
+    if (x < -150 || x > VW + 150) continue;
+    ctx.fillStyle = "#4a3420"; ctx.fillRect(x - 2, y - 60, 4, 60);
+    ctx.font = "800 11px system-ui"; const w = ctx.measureText(s.text).width + 16;
+    ctx.fillStyle = "#f4ecd8"; rr(x - w/2, y - 84, w, 24, 4); ctx.fill();
+    ctx.strokeStyle = "#2b1640"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#2b1640"; ctx.fillText(s.text, x, y - 72);
+  }
+  for (const f of flags){
+    const x = f.x - camX, y = YOFF + 13*T;
+    if (x < -60 || x > VW + 60) continue;
+    ctx.fillStyle = "#ddd"; ctx.fillRect(x - 2, y - 120, 4, 120);
+    ctx.fillStyle = f.reached ? "#7dff7a" : "#ff4d6d";
+    const wv = Math.sin(tGame*5)*3;
+    ctx.beginPath(); ctx.moveTo(x + 2, y - 120); ctx.lineTo(x + 40, y - 110 + wv); ctx.lineTo(x + 2, y - 98); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "900 8px system-ui"; ctx.fillText("B", x + 16, y - 109);
+  }
+  // casa del començament
+  const hx = 0*T - camX, hy = YOFF + 13*T;
+  if (hx > -260){
+    ctx.fillStyle = "#6a4a8a"; ctx.fillRect(hx + 4, hy - 150, 110, 150);
+    ctx.fillStyle = "#3a2450"; ctx.beginPath(); ctx.moveTo(hx - 6, hy - 150); ctx.lineTo(hx + 59, hy - 196); ctx.lineTo(hx + 124, hy - 150); ctx.fill();
+    ctx.fillStyle = "#a96f3e"; ctx.fillRect(hx + 64, hy - 56, 32, 56);
+    ctx.fillStyle = "#ffd34d"; ctx.fillRect(hx + 90, hy - 30, 3, 3);
+    ctx.fillStyle = "rgba(255,220,120,0.9)"; ctx.fillRect(hx + 18, hy - 120, 26, 26); ctx.fillRect(hx + 70, hy - 120, 26, 26);
+    ctx.fillStyle = "#3a2450"; ctx.fillRect(hx + 30, hy - 120, 2, 26); ctx.fillRect(hx + 18, hy - 108, 26, 2);
+  }
+  // entrada de Barraques
+  const gx = GOAL_X*T - camX, gy = YOFF + 13*T;
+  if (gx > -300 && gx < VW + 300){
+    ctx.fillStyle = "#2a1e44"; ctx.fillRect(gx - 20, gy - 220, 28, 220); ctx.fillRect(gx + 132, gy - 220, 28, 220);
+    ctx.fillStyle = "#b3245a"; rr(gx - 40, gy - 260, 220, 56, 10); ctx.fill();
+    ctx.strokeStyle = "#ffd34d"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#ffd34d"; ctx.font = "900 26px system-ui"; ctx.fillText("BARRAQUES", gx + 70, gy - 232);
+    const cols = ["#ff4d6d","#ffd34d","#4dd2ff","#7dff7a","#c77dff"];
+    for (let i=0;i<12;i++){ ctx.fillStyle = Math.sin(tGame*6 + i) > 0 ? cols[i%5] : "#3a3256"; ctx.beginPath(); ctx.arc(gx - 32 + i*18, gy - 198, 4, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = "rgba(255,220,120,0.12)"; ctx.fillRect(gx + 8, gy - 200, 124, 200);
+  }
+}
+
+function drawCoin(x, y, spin){
+  const w = Math.abs(Math.cos(spin))*9 + 2;
+  ctx.fillStyle = "#ffd34d"; ctx.beginPath(); ctx.ellipse(x, y, w, 11, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#b8861b"; ctx.lineWidth = 2; ctx.stroke();
+  if (w > 6){ ctx.fillStyle = "#b8861b"; ctx.font = "900 11px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("B", x, y + 1); }
+}
+
+function drawItems(){
+  for (const c of coins){
+    if (c.taken) continue;
+    const x = c.x - camX; if (x < -20 || x > VW + 20) continue;
+    drawCoin(x, YOFF + c.y + Math.sin(tGame*3 + c.x)*2, tGame*4 + c.x*0.05);
+  }
+  for (const it of items){
+    if (it.got) continue;
+    const x = it.x - camX, y = YOFF + it.y;
+    if (it.kind === "beer"){
+      ctx.fillStyle = "rgba(255,255,255,0.9)"; rr(x + 2, y + 2, 20, 26, 3); ctx.fill();
+      ctx.fillStyle = "#f2b632"; ctx.fillRect(x + 4, y + 9, 16, 17);
+      ctx.fillStyle = "#fffbe8"; ctx.beginPath(); ctx.arc(x + 8, y + 7, 5, 0, Math.PI*2); ctx.arc(x + 15, y + 6, 6, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 23, y + 16, 5, -1.2, 1.2); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#6b1f2a"; rr(x + 6, y + 6, 14, 22, 3); ctx.fill();
+      ctx.fillRect(x + 10, y, 6, 8);
+      ctx.fillStyle = "#ffd34d"; ctx.fillRect(x + 7, y + 14, 12, 7);
+      ctx.fillStyle = "#6b1f2a"; ctx.font = "900 6px system-ui"; ctx.textAlign = "center"; ctx.fillText("RATAF", x + 13, y + 18);
+      const hue = (tGame*400) % 360;
+      ctx.strokeStyle = "hsl(" + hue + ",90%,65%)"; ctx.lineWidth = 2; ctx.strokeRect(x + 3, y - 2, 20, 32);
+    }
+  }
+}
+
+// ---------- enemics ----------
+function drawEnemy(e){
+  const x = e.x - camX, y = YOFF + e.y;
+  if (x < -100 || x > VW + 100) return;
+  if (!e.alive && !e.flip){
+    if (e.dead > 0.6) return;
+    ctx.save(); ctx.translate(x + e.w/2, y + e.h); ctx.scale(1.2, 0.3);
+    drawEnemyBody(e, -e.w/2, -e.h);
+    ctx.restore(); return;
+  }
+  if (!e.alive && e.dead > 2) return;
+  ctx.save();
+  if (!e.alive){ ctx.translate(x + e.w/2, y + e.h/2); ctx.rotate(Math.PI); ctx.translate(-e.w/2, -e.h/2); }
+  else ctx.translate(x, y);
+  if (e.hurtT > 0 && Math.floor(tGame*20) % 2) ctx.globalAlpha = 0.4;
+  const face = e.vx > 0 ? 1 : -1;
+  if (face > 0){ ctx.translate(e.w, 0); ctx.scale(-1, 1); }
+  drawEnemyBody(e, 0, 0);
+  ctx.restore();
+}
+function drawEnemyBody(e, ox, oy){
+  const w = e.w, h = e.h, step = Math.sin(tGame*10 + e.x*0.1);
+  ctx.save(); ctx.translate(ox, oy);
+  if (e.kind === "guitar"){
+    ctx.fillStyle = "#1e1e24"; ctx.fillRect(6, h - 12, 5, 12 - step*2); ctx.fillRect(15, h - 12, 5, 12 + step*2);
+    ctx.fillStyle = "#2a2a3a"; rr(4, 12, 18, h - 22, 4); ctx.fill();
+    ctx.fillStyle = "#f2c28f"; ctx.beginPath(); ctx.arc(13, 8, 8, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(4, 0, 18, 5); ctx.fillRect(3, 3, 4, 12);    // cabells llargs de rocker
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(7, 7, 3, 2);
+    ctx.save(); ctx.translate(13, 24); ctx.rotate(-0.6);
+    ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.ellipse(4, 0, 9, 6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#6b3f22"; ctx.fillRect(-16, -1.5, 16, 3); ctx.restore();
+    ctx.fillStyle = "#ffd34d"; ctx.font = "12px system-ui"; ctx.fillText("♪", -6 + Math.sin(tGame*3)*3, -4 - (tGame*20 % 10));
+  } else if (e.kind === "patinet"){
+    ctx.strokeStyle = "#9aa3ad"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(2, h - 4); ctx.lineTo(w - 2, h - 4); ctx.moveTo(4, h - 4); ctx.lineTo(4, 6); ctx.lineTo(-2, 6); ctx.stroke();
+    ctx.fillStyle = "#1c1c1c"; ctx.beginPath(); ctx.arc(4, h - 3, 3.5, 0, Math.PI*2); ctx.arc(w - 4, h - 3, 3.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#3a7bd5"; ctx.fillRect(14, h - 14, 4, 10); ctx.fillRect(19, h - 14, 4, 10);
+    ctx.fillStyle = "#ff9b3d"; rr(12, 10, 13, 10, 3); ctx.fill();
+    ctx.fillStyle = "#f2c28f"; ctx.beginPath(); ctx.arc(17, 6, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#e0262e"; ctx.beginPath(); ctx.arc(17, 4, 6.5, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(12, 6, 2, 2);
+    ctx.strokeStyle = "#f2c28f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(13, 13); ctx.lineTo(4, 8); ctx.stroke();
+  } else if (e.kind === "capgros"){
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(10, h - 8, 5, 8 - step*2); ctx.fillRect(20, h - 8, 5, 8 + step*2);
+    capgrosHead(w/2, h/2 - 2, w/2);
+  } else if (e.kind === "cavallet"){
+    // cavallet: cavall de cartró amb faldilla i el dansaire a dins
+    ctx.fillStyle = "#f4f4f4"; rr(2, 16, w - 4, 16, 6); ctx.fill();
+    ctx.fillStyle = "#d8263a"; ctx.fillRect(2, 26, w - 4, 8);
+    for (let i=0;i<4;i++){ ctx.fillStyle = i%2 ? "#ffd34d" : "#d8263a"; ctx.fillRect(4 + i*7, 32, 7, 4); }
+    ctx.fillStyle = "#f4f4f4"; ctx.beginPath(); ctx.moveTo(4, 18); ctx.lineTo(-6, 6); ctx.lineTo(-2, 2); ctx.lineTo(8, 14); ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(-4, 4, 2, 2);
+    ctx.fillStyle = "#c9955c"; for (let i=0;i<3;i++) ctx.fillRect(-1 + i*3, 1 + i*3, 3, 4);
+    ctx.fillStyle = "#2a2a3a"; ctx.fillRect(w/2 - 4, 4, 8, 12);
+    ctx.fillStyle = "#f2c28f"; ctx.beginPath(); ctx.arc(w/2, 2, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#d8263a"; ctx.beginPath(); ctx.moveTo(w/2 - 5, 0); ctx.quadraticCurveTo(w/2, -9, w/2 + 8, -4); ctx.lineTo(w/2 + 5, 0); ctx.fill();
+  } else if (e.kind === "gegant"){
+    // gegant: túnica llarga, cap gros i corona
+    ctx.fillStyle = "#6b2a8a"; ctx.beginPath(); ctx.moveTo(2, h); ctx.lineTo(8, 26); ctx.lineTo(w - 8, 26); ctx.lineTo(w - 2, h); ctx.fill();
+    ctx.fillStyle = "#ffd34d"; ctx.fillRect(4, h - 8, w - 8, 3); ctx.fillRect(w/2 - 2, 28, 4, h - 32);
+    ctx.fillStyle = "#6b2a8a"; ctx.fillRect(-2, 30 + step*3, 7, 18); ctx.fillRect(w - 5, 30 - step*3, 7, 18);
+    ctx.fillStyle = "#f3c9a0"; ctx.beginPath(); ctx.arc(w/2, 15, 13, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#7a4520"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#3b2414"; ctx.fillRect(w/2 - 13, 3, 26, 6);
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(w/2 - 7, 13, 3, 3); ctx.fillRect(w/2 + 4, 13, 3, 3);
+    ctx.fillStyle = "#7a1a1a"; ctx.fillRect(w/2 - 4, 21, 8, 2);
+    if (e.crown){ ctx.fillStyle = "#ffd34d"; ctx.beginPath(); ctx.moveTo(w/2 - 11, 4); ctx.lineTo(w/2 - 11, -8); ctx.lineTo(w/2 - 5, -2); ctx.lineTo(w/2, -10); ctx.lineTo(w/2 + 5, -2); ctx.lineTo(w/2 + 11, -8); ctx.lineTo(w/2 + 11, 4); ctx.fill(); }
+  } else if (e.kind === "drac"){
+    // el Drac de Banyoles
+    ctx.fillStyle = "#2f8a3a";
+    rr(14, 16, w - 28, h - 22, 14); ctx.fill();
+    ctx.fillStyle = "#ffd34d"; for (let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(20 + i*10, 18); ctx.lineTo(25 + i*10, 6); ctx.lineTo(30 + i*10, 18); ctx.fill(); }
+    ctx.fillStyle = "#3fae4a"; ctx.beginPath(); ctx.moveTo(w - 16, 26); ctx.quadraticCurveTo(w + 8, 30, w + 2, 50); ctx.lineTo(w - 10, 40); ctx.fill();
+    ctx.fillStyle = "#2f8a3a"; ctx.beginPath(); ctx.ellipse(10, 22, 14, 11, 0, 0, Math.PI*2); ctx.fill();
+    const open = (e.fireT < 0.35) ? 1 : 0;
+    ctx.fillStyle = "#7a1a1a"; ctx.beginPath(); ctx.moveTo(-4, 22); ctx.lineTo(8, 24 - open*4); ctx.lineTo(8, 26 + open*6); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(10, 16, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(9, 16, 2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#1f5a28"; ctx.fillRect(22, h - 8, 8, 8 - step*2); ctx.fillRect(w - 30, h - 8, 8, 8 + step*2);
+    ctx.fillStyle = "rgba(200,200,200,0.5)"; ctx.beginPath(); ctx.arc(-4 - (tGame*20 % 12), 16 - (tGame*14 % 10), 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "900 9px system-ui"; ctx.textAlign = "center";
+    ctx.save(); ctx.scale(-1, 1); ctx.restore();
+  }
+  ctx.restore();
+}
+function capgrosHead(cx, cy, r){
+  ctx.fillStyle = "#f3c9a0"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#7a4520"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = "#d8263a"; ctx.beginPath(); ctx.moveTo(cx - r, cy - r*0.3); ctx.quadraticCurveTo(cx - r*0.2, cy - r*1.6, cx + r*0.9, cy - r*1.05);
+  ctx.quadraticCurveTo(cx + r*0.6, cy - r*0.7, cx + r, cy - r*0.3); ctx.quadraticCurveTo(cx, cy - r*0.6, cx - r, cy - r*0.3); ctx.fill();
+  for (const sx of [-1, 1]){
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(cx + sx*r*0.36, cy - r*0.02, r*0.2, r*0.25, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.beginPath(); ctx.arc(cx + sx*r*0.36 - r*0.06, cy, r*0.1, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(230,60,60,0.5)"; ctx.beginPath(); ctx.arc(cx - r*0.55, cy + r*0.3, r*0.15, 0, Math.PI*2); ctx.arc(cx + r*0.55, cy + r*0.3, r*0.15, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#7a1a1a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy + r*0.3, r*0.32, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+}
+
+function drawFireballs(){
+  for (const f of fireballs){
+    const x = f.x - camX, y = YOFF + f.y + Math.sin(f.t*14)*3;
+    ctx.fillStyle = "rgba(255,120,30,0.35)"; ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#ff7a1a"; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+// ---------- la colla ----------
+function drawPlayer(){
+  const p = player;
+  if (!p) return;
+  if (p.inv > 0 && state === "play" && Math.floor(tGame*16) % 2) return;
+  const x = p.x - camX, y = YOFF + p.y;
+  const n = p.friends;
+  const air = !p.onGround && state !== "dying";
+  ctx.save();
+  ctx.translate(x + p.w/2, y + p.h);
+  if (state === "dying") ctx.rotate(Math.min(Math.PI, deathT*6));
+  ctx.scale(p.face, 1);
+  const spread = Math.min(15, 34/(n - 1));
+  const startX = -spread*(n - 1)/2;
+  for (let i=n-1; i>=0; i--){
+    const fx = startX + i*spread;
+    const ph = p.walk*0.08 + i*1.3;
+    const leg = air ? 3 : Math.sin(ph)*4;
+    const bob = air ? -2 : Math.abs(Math.sin(ph))*-1.5;
+    const col = p.star > 0 ? "hsl(" + ((tGame*500 + i*70) % 360) + ",85%,55%)" : FRIEND_COLS[i % FRIEND_COLS.length];
+    // cames
+    ctx.fillStyle = "#27427c"; ctx.fillRect(fx - 5, -10, 4, 10 + leg*0.4 - (leg>0?leg*0.4:0)); ctx.fillRect(fx + 1, -10, 4, 10 - leg*0.4 + (leg<0?leg*0.4:0));
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(fx - 6 + leg*0.5, -2, 6, 3); ctx.fillRect(fx + 1 - leg*0.5, -2, 6, 3);
+    // cos
+    ctx.fillStyle = col; rr(fx - 7, -26 + bob, 14, 17, 4); ctx.fill();
+    // cap
+    ctx.fillStyle = "#f2c28f"; ctx.beginPath(); ctx.arc(fx, -32 + bob, 7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = ["#3b2414","#d8b04a","#1c1c1c","#8a3b1a","#5a3a2a"][i % 5];
+    ctx.beginPath(); ctx.arc(fx - 1, -35 + bob, 7, Math.PI, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(fx + 3, -33 + bob, 2, 2);
+    ctx.fillStyle = "rgba(230,60,60,0.5)"; ctx.beginPath(); ctx.arc(fx + 3, -29 + bob, 2, 0, Math.PI*2); ctx.fill();
+    // braç per sobre l'espatlla del company
+    if (i < n - 1){ ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(fx + 4, -22 + bob); ctx.lineTo(fx + spread - 3, -24); ctx.stroke(); }
+  }
+  // el primer porta un got
+  const lx = startX + (n - 1)*spread;
+  ctx.fillStyle = "#f4f4f4"; ctx.beginPath(); ctx.moveTo(lx + 8, -26); ctx.lineTo(lx + 15, -26); ctx.lineTo(lx + 14, -16); ctx.lineTo(lx + 9, -16); ctx.fill();
+  ctx.fillStyle = "#f2b632"; ctx.fillRect(lx + 9, -23, 5, 4);
+  ctx.restore();
+}
+
+function drawEffects(dt){
+  for (const pt of particles){
+    pt.t += dt;
+    if (pt.spark){
+      const k = pt.t/pt.life; ctx.strokeStyle = "rgba(255,240,150," + (1-k) + ")"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pt.x - camX, YOFF + pt.y, 6 + k*14, 0, Math.PI*2); ctx.stroke(); continue;
+    }
+    pt.vy += 1600*dt; pt.x += pt.vx*dt; pt.y += pt.vy*dt;
+    if (pt.coin){ drawCoin(pt.x - camX, YOFF + pt.y, tGame*20); continue; }
+    if (pt.brick){ ctx.fillStyle = "#c0603a"; ctx.fillRect(pt.x - camX - 6, YOFF + pt.y - 6, 12, 12); continue; }
+    ctx.globalAlpha = Math.max(0, 1 - pt.t/pt.life); ctx.fillStyle = pt.c; ctx.fillRect(pt.x - camX - pt.s/2, YOFF + pt.y - pt.s/2, pt.s, pt.s);
+  }
+  ctx.globalAlpha = 1;
+  for (let i=particles.length-1;i>=0;i--) if (particles[i].t > particles[i].life) particles.splice(i,1);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const pp of popups){
+    pp.t += dt;
+    const k = pp.t/pp.life;
+    ctx.globalAlpha = clamp(1 - k*k, 0, 1);
+    ctx.font = "900 " + (pp.text.length > 14 ? 13 : 15) + "px system-ui";
+    const x = clamp(pp.x - camX, 90, VW - 90), y = YOFF + pp.y - k*30;
+    ctx.lineWidth = 4; ctx.strokeStyle = "#1a0f2e"; ctx.strokeText(pp.text, x, y);
+    ctx.fillStyle = pp.color; ctx.fillText(pp.text, x, y);
+  }
+  ctx.globalAlpha = 1;
+  for (let i=popups.length-1;i>=0;i--) if (popups[i].t > popups[i].life) popups.splice(i,1);
+}
+
+function drawHud(){
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillStyle = "rgba(20,12,34,0.65)"; rr(8, 8, 214, 80, 10); ctx.fill();
+  ctx.fillStyle = "#ffd34d"; ctx.font = "900 18px system-ui"; ctx.fillText(String(score).padStart(6, "0"), 16, 13);
+  drawCoin(128, 22, tGame*3);
+  ctx.fillStyle = "#fff"; ctx.font = "800 15px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("×" + coinCount, 141, 14);
+  ctx.font = "13px system-ui";
+  let hearts = ""; for (let i=0;i<Math.min(lives, 6);i++) hearts += "❤️";
+  ctx.fillText(hearts + (lives > 6 ? " ×" + lives : ""), 16, 40);
+  ctx.fillStyle = "#e9e0ff"; ctx.font = "800 13px system-ui"; ctx.fillText("⏱ " + Math.ceil(timeLeft), 150, 40);
+  // colla
+  ctx.fillStyle = "#fff"; ctx.font = "800 13px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText("🍻 Colla: " + (player ? player.friends : 3) + " amics", 16, 62);
+  // zona
+  const z = zoneAt(Math.floor((player ? player.x : 0)/T));
+  ctx.textAlign = "center"; ctx.font = "900 12px system-ui"; ctx.fillStyle = "rgba(255,211,77,0.85)";
+  ctx.fillText(z.label, VW/2, 102);
+}
+
+function render(dt){
+  ctx.setTransform(SCALE*DPR, 0, 0, SCALE*DPR, 0, 0);
+  drawBackground();
+  drawSigns();
+  drawTiles();
+  drawItems();
+  for (const e of enemies) drawEnemy(e);
+  drawFireballs();
+  drawPlayer();
+  drawEffects(dt);
+  if (player && player.star > 0){ ctx.fillStyle = "rgba(255,100,200," + (0.06 + Math.sin(tGame*20)*0.04) + ")"; ctx.fillRect(0, 0, VW, VH); }
+  if (state !== "menu") drawHud();
+}
+
+// ====================== BUCLE ======================
+let lastT = 0;
+function frame(now){
+  const dt = Math.min(0.033, (now - (lastT || now))/1000); lastT = now;
+  if (state === "play" || state === "dying" || state === "win"){
+    const sub = 2;
+    for (let i=0;i<sub;i++) update(dt/sub);
+  } else if (state === "menu"){ tGame += dt; camX = (Math.sin(tGame*0.15)*0.5 + 0.5)*900; }
+  render(state === "pause" || state === "over" ? 0 : dt);
+  requestAnimationFrame(frame);
+}
+buildLevel();
+player = null; score = 0; coinCount = 0; lives = 3; timeLeft = START_TIME; camX = 0;
+requestAnimationFrame(frame);
+
+// ====================== CONTROLS ======================
+const held = { left:new Set(), right:new Set(), jump:new Set() };
+function sync(){
+  input.left = held.left.size > 0; input.right = held.right.size > 0;
+  const j = held.jump.size > 0;
+  if (j && !input.jump) input.jumpPressed = true;
+  input.jump = j;
+  $("bLeft").classList.toggle("on", input.left);
+  $("bRight").classList.toggle("on", input.right);
+  $("bJump").classList.toggle("on", input.jump);
+}
+[["bLeft","left"],["bRight","right"],["bJump","jump"]].forEach(([id, key])=>{
+  const el = $(id);
+  el.addEventListener("pointerdown", e=>{ e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch(_){} held[key].add("p" + e.pointerId); sync(); });
+  const up = e => { held[key].delete("p" + e.pointerId); sync(); };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("lostpointercapture", up);
+  el.addEventListener("contextmenu", e=>e.preventDefault());
+});
+// tocar la pantalla: meitat esquerra camina (cap on toquis), meitat dreta salta
+const cvPtr = new Map();
+cv.addEventListener("pointerdown", e=>{
+  if (state !== "play") return;
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), f = (e.clientX - r.left)/r.width;
+  try { cv.setPointerCapture(e.pointerId); } catch(_){}
+  let key = f > 0.6 ? "jump" : (f < 0.3 ? "left" : "right");
+  cvPtr.set(e.pointerId, key); held[key].add("c" + e.pointerId); sync();
+});
+const cvUp = e => { const k = cvPtr.get(e.pointerId); if (k){ held[k].delete("c" + e.pointerId); cvPtr.delete(e.pointerId); sync(); } };
+cv.addEventListener("pointerup", cvUp); cv.addEventListener("pointercancel", cvUp); cv.addEventListener("lostpointercapture", cvUp);
+
+const KEYS = { ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right", ArrowUp:"jump", KeyW:"jump", Space:"jump", KeyZ:"jump" };
+window.addEventListener("keydown", e=>{
+  const k = KEYS[e.code];
+  if (k){
+    e.preventDefault();
+    if ((state === "menu" || state === "over") && k === "jump" && !e.repeat){ startGame(); return; }
+    held[k].add("k" + e.code); sync();
+  } else if (e.code === "KeyP" || e.code === "Escape") togglePause();
+  else if (e.code === "Enter" && (state === "menu" || state === "over")) startGame();
+});
+window.addEventListener("keyup", e=>{ const k = KEYS[e.code]; if (k){ held[k].delete("k" + e.code); sync(); } });
+window.addEventListener("blur", ()=>{ held.left.clear(); held.right.clear(); held.jump.clear(); sync(); });
+
+function togglePause(){
+  if (state === "play"){ state = "pause"; $("ovPause").classList.add("show"); }
+  else if (state === "pause"){ state = "play"; lastT = 0; $("ovPause").classList.remove("show"); }
+}
+$("pauseBtn").addEventListener("click", togglePause);
+$("btnResume").addEventListener("click", togglePause);
+$("btnStart").addEventListener("click", startGame);
+$("btnAgain").addEventListener("click", startGame);
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden && state === "play") togglePause(); });
+})();
+</script>
+</body>
+</html>
