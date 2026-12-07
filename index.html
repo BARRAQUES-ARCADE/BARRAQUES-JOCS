@@ -6,7 +6,7 @@
   <title>Barraques Arcade de Banyoles</title>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Press+Start+2P&display=swap');
 
     :root {
       --verd: #04683f;
@@ -15,6 +15,8 @@
       --crema: #fffdb0;
       --crema-suau: #f4f1b8;
       --negre-arcade: #10110f;
+      --negre-suau: #1b1d19;
+      --groc: #ffd84d;
     }
 
     * {
@@ -147,36 +149,136 @@
       background: #292a25;
     }
 
+    /* Panells de classificació */
     .classificacio {
       display: none;
       grid-column: 1 / -1;
       padding: 24px;
       border: 2px solid var(--crema);
       border-radius: 18px;
-      background: var(--negre-arcade);
+      background:
+        linear-gradient(145deg, #171914, #080907);
       color: var(--crema);
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.25);
     }
 
     .classificacio.oberta {
       display: block;
+      animation: aparicio 0.3s ease-out;
     }
 
-    .classificacio h2 {
-      margin: 0 0 12px;
-      font-size: clamp(1.3rem, 4vw, 2rem);
+    .cap-classificacio {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 253, 176, 0.25);
     }
 
-    .classificacio p {
-      line-height: 1.55;
+    .cap-classificacio h2 {
+      margin: 10px 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(0.9rem, 2.6vw, 1.25rem);
+      line-height: 1.7;
+      color: var(--groc);
     }
 
-    .marcador {
-      margin-top: 18px;
-      padding: 16px;
-      border: 1px dashed rgba(255, 253, 176, 0.45);
-      border-radius: 12px;
+    .subtitol-arcade {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--crema-suau);
-      background: rgba(255, 253, 176, 0.04);
+    }
+
+    .etiqueta-demo {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border: 1px solid var(--groc);
+      border-radius: 5px;
+      color: var(--groc);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .taula-classificacio {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .taula-classificacio th {
+      padding: 12px 10px;
+      text-align: left;
+      color: var(--crema-suau);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(255, 253, 176, 0.25);
+    }
+
+    .taula-classificacio td {
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(255, 253, 176, 0.1);
+      font-weight: 600;
+    }
+
+    .taula-classificacio tbody tr:nth-child(1) td {
+      color: var(--groc);
+    }
+
+    .taula-classificacio tbody tr:nth-child(2) td {
+      color: #e5e5e5;
+    }
+
+    .taula-classificacio tbody tr:nth-child(3) td {
+      color: #d6a06b;
+    }
+
+    .taula-classificacio td:first-child {
+      width: 54px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.7rem;
+    }
+
+    .taula-classificacio td:last-child,
+    .taula-classificacio th:last-child {
+      text-align: right;
+    }
+
+    .teva-posicio {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid var(--verd-clar);
+      border-radius: 12px;
+      background: rgba(10, 133, 81, 0.15);
+    }
+
+    .teva-posicio h3 {
+      margin: 0 0 12px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.75rem;
+      line-height: 1.8;
+      color: var(--crema);
+    }
+
+    .dades-jugador {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .dades-jugador strong {
+      color: var(--groc);
+    }
+
+    .nota-demo {
+      margin: 16px 0 0;
+      color: #c8c8b7;
+      font-size: 0.78rem;
+      line-height: 1.5;
     }
 
     .secret {
@@ -278,7 +380,17 @@
       }
 
       .classificacio {
-        padding: 18px;
+        padding: 16px;
+      }
+
+      .taula-classificacio th,
+      .taula-classificacio td {
+        padding: 9px 6px;
+        font-size: 0.8rem;
+      }
+
+      .taula-classificacio td:first-child {
+        font-size: 0.58rem;
       }
     }
 
@@ -358,28 +470,152 @@
         </div>
       </article>
 
+      <!-- Classificació del joc 1 -->
       <section class="classificacio" id="classificacio1" aria-live="polite">
-        <h2>Classificació — Anant cap a Barraques</h2>
-        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
-        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+        <div class="cap-classificacio">
+          <div class="subtitol-arcade">Hall of fame</div>
+          <h2>TOP 10</h2>
+          <div class="subtitol-arcade">Anant cap a Barraques</div>
+          <span class="etiqueta-demo">DADES DE MOSTRA</span>
+        </div>
+
+        <table class="taula-classificacio">
+          <thead><tr><th>#</th><th>Àlies</th><th>Punts</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>OvellaFosca</td><td>1250</td></tr>
+            <tr><td>02</td><td>Capgros77</td><td>1100</td></tr>
+            <tr><td>03</td><td>Barraquer</td><td>980</td></tr>
+            <tr><td>04</td><td>EstanyPower</td><td>920</td></tr>
+            <tr><td>05</td><td>LaQuina</td><td>850</td></tr>
+            <tr><td>06</td><td>FestaMajor</td><td>800</td></tr>
+            <tr><td>07</td><td>CapdeColla</td><td>750</td></tr>
+            <tr><td>08</td><td>RataDeBar</td><td>700</td></tr>
+            <tr><td>09</td><td>LaBanyolina</td><td>660</td></tr>
+            <tr><td>10</td><td>TracaFinal</td><td>620</td></tr>
+          </tbody>
+        </table>
+
+        <div class="teva-posicio">
+          <h3>La teva posició</h3>
+          <div class="dades-jugador">
+            <span>Àlies: <strong>—</strong></span>
+            <span>Posició: <strong>—</strong></span>
+            <span>Punts: <strong>—</strong></span>
+          </div>
+          <p class="nota-demo">La teva posició real apareixerà quan connectem el sistema d’àlies i puntuacions.</p>
+        </div>
+        <p class="nota-demo">Aquest rànquing és una mostra visual, no són resultats reals.</p>
       </section>
 
+      <!-- Classificació del joc 2 -->
       <section class="classificacio" id="classificacio2" aria-live="polite">
-        <h2>Classificació — Durant Barraques</h2>
-        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
-        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+        <div class="cap-classificacio">
+          <div class="subtitol-arcade">Hall of fame</div>
+          <h2>TOP 10</h2>
+          <div class="subtitol-arcade">Durant Barraques</div>
+          <span class="etiqueta-demo">DADES DE MOSTRA</span>
+        </div>
+
+        <table class="taula-classificacio">
+          <thead><tr><th>#</th><th>Àlies</th><th>Punts</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>OvellaFosca</td><td>2500</td></tr>
+            <tr><td>02</td><td>Capgros77</td><td>2200</td></tr>
+            <tr><td>03</td><td>Barraquer</td><td>1980</td></tr>
+            <tr><td>04</td><td>EstanyPower</td><td>1920</td></tr>
+            <tr><td>05</td><td>LaQuina</td><td>1850</td></tr>
+            <tr><td>06</td><td>FestaMajor</td><td>1800</td></tr>
+            <tr><td>07</td><td>CapdeColla</td><td>1750</td></tr>
+            <tr><td>08</td><td>RataDeBar</td><td>1700</td></tr>
+            <tr><td>09</td><td>LaBanyolina</td><td>1660</td></tr>
+            <tr><td>10</td><td>TracaFinal</td><td>1620</td></tr>
+          </tbody>
+        </table>
+
+        <div class="teva-posicio">
+          <h3>La teva posició</h3>
+          <div class="dades-jugador">
+            <span>Àlies: <strong>—</strong></span>
+            <span>Posició: <strong>—</strong></span>
+            <span>Punts: <strong>—</strong></span>
+          </div>
+          <p class="nota-demo">La teva posició real apareixerà quan connectem el sistema d’àlies i puntuacions.</p>
+        </div>
+        <p class="nota-demo">Aquest rànquing és una mostra visual, no són resultats reals.</p>
       </section>
 
+      <!-- Classificació del joc 3 -->
       <section class="classificacio" id="classificacio3" aria-live="polite">
-        <h2>Classificació — Tornant de Barraques</h2>
-        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
-        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+        <div class="cap-classificacio">
+          <div class="subtitol-arcade">Hall of fame</div>
+          <h2>TOP 10</h2>
+          <div class="subtitol-arcade">Tornant de Barraques</div>
+          <span class="etiqueta-demo">DADES DE MOSTRA</span>
+        </div>
+
+        <table class="taula-classificacio">
+          <thead><tr><th>#</th><th>Àlies</th><th>Punts</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>OvellaFosca</td><td>1250</td></tr>
+            <tr><td>02</td><td>Capgros77</td><td>1100</td></tr>
+            <tr><td>03</td><td>Barraquer</td><td>980</td></tr>
+            <tr><td>04</td><td>EstanyPower</td><td>920</td></tr>
+            <tr><td>05</td><td>LaQuina</td><td>850</td></tr>
+            <tr><td>06</td><td>FestaMajor</td><td>800</td></tr>
+            <tr><td>07</td><td>CapdeColla</td><td>750</td></tr>
+            <tr><td>08</td><td>RataDeBar</td><td>700</td></tr>
+            <tr><td>09</td><td>LaBanyolina</td><td>660</td></tr>
+            <tr><td>10</td><td>TracaFinal</td><td>620</td></tr>
+          </tbody>
+        </table>
+
+        <div class="teva-posicio">
+          <h3>La teva posició</h3>
+          <div class="dades-jugador">
+            <span>Àlies: <strong>—</strong></span>
+            <span>Posició: <strong>—</strong></span>
+            <span>Punts: <strong>—</strong></span>
+          </div>
+          <p class="nota-demo">La teva posició real apareixerà quan connectem el sistema d’àlies i puntuacions.</p>
+        </div>
+        <p class="nota-demo">Aquest rànquing és una mostra visual, no són resultats reals.</p>
       </section>
 
+      <!-- Classificació del joc 4: menys temps és millor -->
       <section class="classificacio" id="classificacio4" aria-live="polite">
-        <h2>Classificació — Arribant al llit</h2>
-        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
-        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+        <div class="cap-classificacio">
+          <div class="subtitol-arcade">Hall of fame</div>
+          <h2>TOP 10</h2>
+          <div class="subtitol-arcade">Arribant al llit</div>
+          <span class="etiqueta-demo">DADES DE MOSTRA</span>
+        </div>
+
+        <table class="taula-classificacio">
+          <thead><tr><th>#</th><th>Àlies</th><th>Temps</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>OvellaFosca</td><td>00:42</td></tr>
+            <tr><td>02</td><td>Capgros77</td><td>00:48</td></tr>
+            <tr><td>03</td><td>Barraquer</td><td>00:51</td></tr>
+            <tr><td>04</td><td>EstanyPower</td><td>00:55</td></tr>
+            <tr><td>05</td><td>LaQuina</td><td>01:02</td></tr>
+            <tr><td>06</td><td>FestaMajor</td><td>01:08</td></tr>
+            <tr><td>07</td><td>CapdeColla</td><td>01:12</td></tr>
+            <tr><td>08</td><td>RataDeBar</td><td>01:18</td></tr>
+            <tr><td>09</td><td>LaBanyolina</td><td>01:25</td></tr>
+            <tr><td>10</td><td>TracaFinal</td><td>01:31</td></tr>
+          </tbody>
+        </table>
+
+        <div class="teva-posicio">
+          <h3>La teva posició</h3>
+          <div class="dades-jugador">
+            <span>Àlies: <strong>—</strong></span>
+            <span>Posició: <strong>—</strong></span>
+            <span>Temps: <strong>—</strong></span>
+          </div>
+          <p class="nota-demo">La teva posició real apareixerà quan connectem el sistema d’àlies i puntuacions.</p>
+        </div>
+        <p class="nota-demo">Aquest rànquing és una mostra visual, no són resultats reals. En aquest joc, menys temps és millor.</p>
       </section>
 
     </section>
@@ -407,50 +643,49 @@
   </main>
 
   <script>
-  // Obrir i tancar les classificacions de cada joc
-  const botonsClassificacio = document.querySelectorAll("[data-classificacio]");
+    // Obrir i tancar les classificacions
+    const botonsClassificacio = document.querySelectorAll("[data-classificacio]");
 
-  botonsClassificacio.forEach((boto) => {
-    boto.addEventListener("click", () => {
-      const id = boto.getAttribute("data-classificacio");
-      const panell = document.getElementById(id);
-      const jaObert = panell.classList.contains("oberta");
+    botonsClassificacio.forEach((boto) => {
+      boto.addEventListener("click", () => {
+        const id = boto.getAttribute("data-classificacio");
+        const panell = document.getElementById(id);
+        const jaObert = panell.classList.contains("oberta");
 
-      document.querySelectorAll(".classificacio").forEach((element) => {
-        element.classList.remove("oberta");
+        document.querySelectorAll(".classificacio").forEach((element) => {
+          element.classList.remove("oberta");
+        });
+
+        botonsClassificacio.forEach((element) => {
+          element.setAttribute("aria-expanded", "false");
+        });
+
+        if (!jaObert) {
+          panell.classList.add("oberta");
+          boto.setAttribute("aria-expanded", "true");
+          panell.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
+    });
 
-      botonsClassificacio.forEach((element) => {
-        element.setAttribute("aria-expanded", "false");
-      });
+    // Desbloquejar el repte secret després de tres clics
+    const botoSecret = document.getElementById("botoSecret");
+    const repteSecret = document.getElementById("repteSecret");
+    let clics = 0;
 
-      if (!jaObert) {
-        panell.classList.add("oberta");
-        boto.setAttribute("aria-expanded", "true");
-        panell.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    botoSecret.addEventListener("click", () => {
+      clics += 1;
+
+      if (clics >= 3) {
+        repteSecret.classList.add("mostrat");
+        botoSecret.textContent = "Repte descobert!";
+        botoSecret.disabled = true;
+        botoSecret.setAttribute("aria-expanded", "true");
+        repteSecret.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        botoSecret.textContent = `Un altre clic... (${clics}/3)`;
       }
     });
-  });
-
-  // Desbloquejar el repte secret després de tres clics
-  const botoSecret = document.getElementById("botoSecret");
-  const repteSecret = document.getElementById("repteSecret");
-  let clics = 0;
-
-  botoSecret.addEventListener("click", () => {
-    clics += 1;
-
-    if (clics >= 3) {
-      repteSecret.classList.add("mostrat");
-      botoSecret.textContent = "Repte descobert!";
-      botoSecret.disabled = true;
-      botoSecret.setAttribute("aria-expanded", "true");
-      repteSecret.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    } else {
-      botoSecret.textContent = `Un altre clic... (${clics}/3)`;
-    }
-  });
-</script>
   </script>
 </body>
 </html>
