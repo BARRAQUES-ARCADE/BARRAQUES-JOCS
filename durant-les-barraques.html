@@ -47,7 +47,7 @@
   .tag{font-size:7px;color:var(--dim);padding:2px 4px;border:2px solid #3b2f66}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="ranking.js"></script>
+<script src="ranking.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -484,7 +484,7 @@ function die(){
   state = "dead"; deadAt = performance.now(); holding = false;
   if (score > localBest){ localBest = score; store.set("ovella-best", String(localBest)); }
   saveScore(score);
-  if (window.BRK) BRK.fi("joc2", score, null);
+  try { if (window.BRK) BRK.fi("joc2", score, null); } catch(e){ console.warn(e); }
   sendPresence(true);
 }
 

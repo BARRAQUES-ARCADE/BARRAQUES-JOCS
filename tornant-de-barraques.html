@@ -56,7 +56,7 @@
   .big-emoji{font-size:clamp(36px,10vmin,60px);line-height:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="ranking.js"></script>
+<script src="ranking.js?v=3"></script>
 </head>
 <body>
 <div id="app">
@@ -578,7 +578,7 @@ function gameOver(){
   state = "over";
   const total = Math.floor(score);
   if (total > bestScore()) store.set("tdb-best", String(total));
-  if (window.BRK) BRK.fi("joc3", total, "endMsg");
+  try { if (window.BRK) BRK.fi("joc3", total, "endMsg"); } catch(e){ console.warn(e); }
   $("eScore").textContent = total.toLocaleString("ca");
   $("eDist").textContent = Math.floor(maxX/20).toLocaleString("ca") + " m";
   $("eBest").textContent = bestScore().toLocaleString("ca");

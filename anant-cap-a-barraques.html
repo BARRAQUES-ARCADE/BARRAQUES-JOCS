@@ -43,7 +43,7 @@
   .legend b{color:#ffd34d}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="ranking.js"></script>
+<script src="ranking.js?v=3"></script>
 </head>
 <body>
 <div id="app">
@@ -538,7 +538,7 @@ function gameOver(win){
   $("eScore").textContent = score.toLocaleString("ca");
   $("eCoins").textContent = coinCount;
   $("eBest").textContent = bestScore.toLocaleString("ca");
-  if (window.BRK) BRK.fi("joc1", score, "endMsg");
+  try { if (window.BRK) BRK.fi("joc1", score, "endMsg"); } catch(e){ console.warn(e); }
   if (win){
     $("endEmoji").textContent = "🎉🍻";
     $("endTitle").textContent = "HEU ARRIBAT A BARRAQUES!";
