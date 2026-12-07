@@ -14,6 +14,7 @@
       --verd-clar: #0a8551;
       --crema: #fffdb0;
       --crema-suau: #f4f1b8;
+      --negre-arcade: #10110f;
     }
 
     * {
@@ -73,11 +74,22 @@
     .targeta {
       display: flex;
       flex-direction: column;
-      min-height: 230px;
-      padding: 26px;
+      min-width: 0;
+      padding: 20px;
       border: 1.5px solid rgba(255, 253, 176, 0.28);
       border-radius: 18px;
       background: rgba(3, 77, 46, 0.55);
+      overflow: hidden;
+    }
+
+    .miniatura {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      background: var(--verd-fosc);
     }
 
     .numero {
@@ -88,32 +100,160 @@
     }
 
     h2 {
-      margin: 16px 0 24px;
+      margin: 12px 0 24px;
       font-size: clamp(1.5rem, 4vw, 2.2rem);
       line-height: 1.05;
       font-weight: 800;
       text-transform: uppercase;
     }
 
+    .botons-joc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
     .boto {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      align-self: flex-start;
-      margin-top: auto;
-      padding: 13px 24px;
+      padding: 12px 20px;
+      border: 0;
       border-radius: 999px;
       background: var(--crema);
       color: var(--verd-fosc);
+      font-family: inherit;
+      font-size: 0.95rem;
       font-weight: 800;
       text-decoration: none;
       text-transform: uppercase;
+      cursor: pointer;
       transition: transform 0.15s, background 0.15s;
     }
 
     .boto:hover {
       transform: translateY(-2px);
       background: white;
+    }
+
+    .boto-classificacio {
+      color: var(--crema);
+      background: var(--negre-arcade);
+      border: 1px solid rgba(255, 253, 176, 0.45);
+    }
+
+    .boto-classificacio:hover {
+      background: #292a25;
+    }
+
+    .classificacio {
+      display: none;
+      grid-column: 1 / -1;
+      padding: 24px;
+      border: 2px solid var(--crema);
+      border-radius: 18px;
+      background: var(--negre-arcade);
+      color: var(--crema);
+    }
+
+    .classificacio.oberta {
+      display: block;
+    }
+
+    .classificacio h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.3rem, 4vw, 2rem);
+    }
+
+    .classificacio p {
+      line-height: 1.55;
+    }
+
+    .marcador {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px dashed rgba(255, 253, 176, 0.45);
+      border-radius: 12px;
+      color: var(--crema-suau);
+      background: rgba(255, 253, 176, 0.04);
+    }
+
+    .secret {
+      margin: 34px auto 0;
+      max-width: 560px;
+      padding: 22px;
+      text-align: center;
+      border: 1.5px dashed rgba(255, 253, 176, 0.55);
+      border-radius: 18px;
+      background: rgba(3, 77, 46, 0.35);
+    }
+
+    .secret p {
+      margin: 8px 0 16px;
+      line-height: 1.5;
+    }
+
+    .boto-secret {
+      margin: 0 auto;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+    }
+
+    .pista {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .repte-secret {
+      display: none;
+      margin: 24px auto 0;
+      max-width: 650px;
+      padding: 22px;
+      text-align: center;
+      border: 2px solid var(--crema);
+      border-radius: 18px;
+      background: var(--negre-arcade);
+      color: var(--crema);
+    }
+
+    .repte-secret.mostrat {
+      display: block;
+      animation: aparicio 0.35s ease-out;
+    }
+
+    .miniatura-secret {
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      margin: 18px auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 253, 176, 0.35);
+    }
+
+    .repte-secret h2 {
+      margin: 0 0 12px;
+    }
+
+    .boto-desactivat {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    @keyframes aparicio {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .peu {
@@ -134,7 +274,18 @@
       }
 
       .targeta {
-        min-height: 190px;
+        padding: 16px;
+      }
+
+      .classificacio {
+        padding: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -147,7 +298,7 @@
       <h1>BARRAQUES ARCADE</h1>
 
       <p class="introduccio">
-        Ei Mainada, les Barraques ja queden una mica enrere, però la festa encara ens còrrer
+        Ei Mainada, les Barraques ja queden una mica enrere, però la festa encara ens corre
         per les venes! Mentre esperem les Barraques 2027, us portem un tastet
         de quatre jocs arcade perquè aneu escalfant motors.
 
@@ -158,34 +309,149 @@
     </header>
 
     <section class="jocs" aria-label="Els quatre jocs arcade">
+
       <article class="targeta">
+        <img class="miniatura" src="anant-barraques.jpeg" alt="Miniatura del joc Anant cap a Barraques">
         <div class="numero">JOC 01</div>
         <h2>Anant cap a Barraques</h2>
-        <a class="boto" href="anant-cap-a-barraques.html">Juga-hi!</a>
+        <div class="botons-joc">
+          <a class="boto" href="anant-cap-a-barraques.html">Juga-hi!</a>
+          <button class="boto boto-classificacio" type="button" data-classificacio="classificacio1" aria-expanded="false">
+            Classificació
+          </button>
+        </div>
       </article>
 
       <article class="targeta">
+        <img class="miniatura" src="durant-barraques.jpeg" alt="Miniatura del joc Durant Barraques">
         <div class="numero">JOC 02</div>
         <h2>Durant Barraques</h2>
-        <a class="boto" href="durant-les-barraques.html">Juga-hi!</a>
+        <div class="botons-joc">
+          <a class="boto" href="durant-les-barraques.html">Juga-hi!</a>
+          <button class="boto boto-classificacio" type="button" data-classificacio="classificacio2" aria-expanded="false">
+            Classificació
+          </button>
+        </div>
       </article>
 
       <article class="targeta">
+        <img class="miniatura" src="tornant-barraques.jpeg" alt="Miniatura del joc Tornant de Barraques">
         <div class="numero">JOC 03</div>
         <h2>Tornant de Barraques</h2>
-        <a class="boto" href="tornant-de-barraques.html">Juga-hi!</a>
+        <div class="botons-joc">
+          <a class="boto" href="tornant-de-barraques.html">Juga-hi!</a>
+          <button class="boto boto-classificacio" type="button" data-classificacio="classificacio3" aria-expanded="false">
+            Classificació
+          </button>
+        </div>
       </article>
 
       <article class="targeta">
+        <img class="miniatura" src="arribant-llit.jpeg" alt="Miniatura del joc Arribant al llit">
         <div class="numero">JOC 04</div>
         <h2>Arribant al llit</h2>
-        <a class="boto" href="arribant-al-llit.html">Juga-hi!</a>
+        <div class="botons-joc">
+          <a class="boto" href="arribant-al-llit.html">Juga-hi!</a>
+          <button class="boto boto-classificacio" type="button" data-classificacio="classificacio4" aria-expanded="false">
+            Classificació
+          </button>
+        </div>
       </article>
+
+      <section class="classificacio" id="classificacio1" aria-live="polite">
+        <h2>Classificació — Anant cap a Barraques</h2>
+        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
+        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+      </section>
+
+      <section class="classificacio" id="classificacio2" aria-live="polite">
+        <h2>Classificació — Durant Barraques</h2>
+        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
+        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+      </section>
+
+      <section class="classificacio" id="classificacio3" aria-live="polite">
+        <h2>Classificació — Tornant de Barraques</h2>
+        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
+        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+      </section>
+
+      <section class="classificacio" id="classificacio4" aria-live="polite">
+        <h2>Classificació — Arribant al llit</h2>
+        <p>La classificació d’aquest joc apareixerà aquí quan connectem el sistema de puntuacions.</p>
+        <div class="marcador">Encara no hi ha puntuacions publicades.</div>
+      </section>
+
+    </section>
+
+    <section class="secret" aria-label="Repte secret">
+      <strong>Encara no en tens prou?</strong>
+      <p>Potser queda un repte amagat per aquí...</p>
+      <button class="boto boto-secret" id="botoSecret" type="button">Vols seguir?</button>
+      <small class="pista">Psst... clica tres vegades per descobrir-lo.</small>
+    </section>
+
+    <section class="repte-secret" id="repteSecret" aria-live="polite">
+      <div class="numero">REPTE SECRET DESBLOQUEJAT</div>
+      <h2>L’Assassí de Banyoles</h2>
+      <img class="miniatura-secret" src="assassí-banyoles.jpeg" alt="Caràtula del joc L’Assassí de Banyoles">
+      <p>Els capgrossos de Banyoles estan preparant alguna cosa...</p>
+      <button class="boto boto-desactivat" type="button" disabled>
+        Joc en preparació
+      </button>
     </section>
 
     <footer class="peu">
       Que guanyi el/la millor! Per Nadal cap ovella al seu corral!
     </footer>
   </main>
+
+  <script>
+    // Obrir i tancar les classificacions de cada joc
+    const botonsClassificacio = document.querySelectorAll("[data-classificacio]");
+
+    botonsClassificacio.forEach((boto) => {
+      boto.addEventListener("click", () => {
+        const id = boto.getAttribute("data-classificacio");
+        const panell = document.getElementById(id);
+        const jaObert = panell.classList.contains("oberta");
+
+        // Tanquem tots els panells abans d'obrir-ne un altre
+        document.querySelectorAll(".classificacio").forEach((element) => {
+          element.classList.remove("oberta");
+        });
+
+        botonsClassificacio.forEach((element) => {
+          element.setAttribute("aria-expanded", "false");
+        });
+
+        // Si estava tancat, l'obrim
+        if (!jaObert) {
+          panell.classList.add("oberta");
+          boto.setAttribute("aria-expanded", "true");
+          panell.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
+
+    // Desbloquejar el repte secret després de tres clics
+    const botoSecret = document.getElementById("botoSecret");
+    const repteSecret = document.getElementById("repteSecret");
+    let clics = 0;
+
+    botoSecret.addEventListener("click", () => {
+      clics += 1;
+
+      if (clics >= 3) {
+        repteSecret.classList.add("mostrat");
+        botoSecret.textContent = "Repte descobert!";
+        botoSecret.disabled = true;
+        botoSecret.setAttribute("aria-expanded", "true");
+        repteSecret.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        botoSecret.textContent = Un altre clic... (${clics}/3);
+      }
+    });
+  </script>
 </body>
 </html>
