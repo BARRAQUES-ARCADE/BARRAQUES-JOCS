@@ -581,41 +581,53 @@
         <p class="nota-demo">Aquest rànquing és una mostra visual, no són resultats reals.</p>
       </section>
 
-      <!-- Classificació del joc 4: menys temps és millor -->
-      <section class="classificacio" id="classificacio4" aria-live="polite">
-        <div class="cap-classificacio">
-          <div class="subtitol-arcade">Hall of fame</div>
-          <h2>TOP 10</h2>
-          <div class="subtitol-arcade">Arribant al llit</div>
-          <span class="etiqueta-demo">DADES DE MOSTRA</span>
-        </div>
+      <<!-- Classificació del joc 4: més cossos és millor; empat, menys temps -->
+<section class="classificacio" id="classificacio4" aria-live="polite">
+  <div class="cap-classificacio">
+    <div class="subtitol-arcade">Hall of fame</div>
+    <h2>TOP 10</h2>
+    <div class="subtitol-arcade">Arribant al llit</div>
+    <span class="etiqueta-demo">DADES DE MOSTRA</span>
+  </div>
 
-        <table class="taula-classificacio">
-          <thead><tr><th>#</th><th>Àlies</th><th>Temps</th></tr></thead>
-          <tbody>
-            <tr><td>01</td><td>OvellaFosca</td><td>00:42</td></tr>
-            <tr><td>02</td><td>Capgros77</td><td>00:48</td></tr>
-            <tr><td>03</td><td>Barraquer</td><td>00:51</td></tr>
-            <tr><td>04</td><td>EstanyPower</td><td>00:55</td></tr>
-            <tr><td>05</td><td>LaQuina</td><td>01:02</td></tr>
-            <tr><td>06</td><td>FestaMajor</td><td>01:08</td></tr>
-            <tr><td>07</td><td>CapdeColla</td><td>01:12</td></tr>
-            <tr><td>08</td><td>RataDeBar</td><td>01:18</td></tr>
-            <tr><td>09</td><td>LaBanyolina</td><td>01:25</td></tr>
-            <tr><td>10</td><td>TracaFinal</td><td>01:31</td></tr>
-          </tbody>
-        </table>
+  <table class="taula-classificacio">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Àlies</th>
+        <th>Cossos</th>
+        <th>Temps</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>01</td><td>OvellaFosca</td><td>15</td><td>01:12</td></tr>
+      <tr><td>02</td><td>Capgros77</td><td>14</td><td>01:08</td></tr>
+      <tr><td>03</td><td>Barraquer</td><td>12</td><td>00:42</td></tr>
+      <tr><td>04</td><td>LaQuina</td><td>12</td><td>00:48</td></tr>
+      <tr><td>05</td><td>EstanyPower</td><td>11</td><td>00:55</td></tr>
+      <tr><td>06</td><td>FestaMajor</td><td>10</td><td>01:02</td></tr>
+      <tr><td>07</td><td>CapdeColla</td><td>9</td><td>00:51</td></tr>
+      <tr><td>08</td><td>RataDeBar</td><td>8</td><td>01:18</td></tr>
+      <tr><td>09</td><td>LaBanyolina</td><td>7</td><td>01:25</td></tr>
+      <tr><td>10</td><td>TracaFinal</td><td>6</td><td>01:31</td></tr>
+    </tbody>
+  </table>
 
-        <div class="teva-posicio">
-          <h3>La teva posició</h3>
-          <div class="dades-jugador">
-            <span>Àlies: <strong>—</strong></span>
-            <span>Posició: <strong>—</strong></span>
-            <span>Temps: <strong>—</strong></span>
-          </div>
-          <p class="nota-demo">La teva posició real apareixerà quan connectem el sistema d’àlies i puntuacions.</p>
-        </div>
-        <p class="nota-demo">Aquest rànquing és una mostra visual, no són resultats reals. En aquest joc, menys temps és millor.</p>
+  <div class="teva-posicio">
+    <h3>La teva posició</h3>
+    <div class="dades-jugador">
+      <span>Àlies: <strong>—</strong></span>
+      <span>Posició: <strong>—</strong></span>
+      <span>Cossos: <strong>—</strong></span>
+      <span>Temps: <strong>—</strong></span>
+    </div>
+    <p class="nota-demo">La teva posició real apareixerà quan connectem el sistema d’àlies i puntuacions.</p>
+  </div>
+
+  <p class="nota-demo">
+    Aquest rànquing és una mostra visual, no són resultats reals.
+    Primer es prioritza el nombre de cossos; en cas d’empat, el menor temps.
+  </p>
       </section>
 
     </section>
