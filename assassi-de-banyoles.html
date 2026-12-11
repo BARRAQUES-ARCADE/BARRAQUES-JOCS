@@ -242,46 +242,62 @@ input[type=range]{width:90%;height:40px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-/* ===== XARXA PER A GITHUB PAGES: Supabase Realtime =====
-   Enganxa aquí les teves dues dades de Supabase (Project Settings -> API). */
+/* ===== XARXA PER A GITHUB PAGES: Supabase per HTTP (sense websockets) ===== */
 const SUPABASE_URL='https://mnttvyulxdoldfhsdeej.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1udHR2eXVseGRvbGRmaHNkZWVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjEwNDUsImV4cCI6MjExMjIzNzA0NX0.FY3eHu9YLxgIfJeU9yITmnecAwc-LauU9zMa0tqxtgs';
-const NET_MS=220;      /* cada quants ms s'envia l'estat (més alt = menys missatges) */
+const SUPABASE_KEY='sb_publishable_IxAjYVDw7MVTTGapgkXKug_nUUgQMkw';
+const NET_MS=350;      /* cada quants ms es sincronitza amb el servidor (més alt = menys càrrega) */
 (function(){
  if((window.claude&&window.claude.use)||!window.supabase||SUPABASE_URL.indexOf('PEGA')===0)return;
- const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:20}}});
+ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  const MID=Math.random().toString(36).slice(2,10);
- let lobby=null;const cbs=[];const lst={srv:null};
- function lobbyPeers(){if(!lobby)return[];const st=lobby.presenceState(),out=[];for(const k in st){const m=st[k][st[k].length-1]||{};out.push({kind:'viewer',peer:k,presence:{srv:m.srv||null},sameTab:k===MID});}return out;}
- const ready=new Promise(res=>{
-  lobby=sb.channel('lobby',{config:{presence:{key:MID}}});
-  lobby.on('presence',{event:'sync'},()=>cbs.forEach(f=>{try{f();}catch(e){}}));
-  const to=setTimeout(res,8000);
-  lobby.subscribe(async (s,err)=>{if(s==='SUBSCRIBED'){window.__netErr=null;try{await lobby.track({srv:null});}catch(e){}clearTimeout(to);res();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){window.__netErr=s+(err&&err.message?': '+err.message:'');console.warn('lobby',window.__netErr);cbs.forEach(f=>{try{f();}catch(e){}});}});
- });
+ const cbs=[];let counts={},joined=false;const lst={srv:null};
+ const fire=()=>cbs.forEach(f=>{try{f();}catch(e){}});
+ const msg=e=>String((e&&(e.message||e.code))||e||'error').slice(0,140);
+ async function pollCounts(){
+  if(joined||document.hidden)return;
+  try{const {data,error}=await sb.rpc('rs_counts');if(error)throw error;
+   const c={};(data||[]).forEach(r=>{c[r.o_room]=Number(r.n);});counts=c;window.__netErr=null;}
+  catch(e){window.__netErr='HTTP: '+msg(e);}
+  fire();
+ }
+ setInterval(pollCounts,3000);pollCounts();
  const API={
-  peers:lobbyPeers,
+  peers(){const out=[];for(const k in counts)for(let i=0;i<counts[k];i++)out.push({kind:'viewer',peer:'x'+k+'_'+i,presence:{srv:k},sameTab:false});return out;},
   onPeers(f){cbs.push(f);},
-  async presence(patch){Object.assign(lst,patch);if(lobby)await lobby.track({srv:lst.srv});},
+  async presence(p){Object.assign(lst,p);},
   async join(name){
-   const ch=sb.channel('r-'+name,{config:{broadcast:{self:false}}});
-   const peers={};const st={};let dirty=false,alive=true,last=0;
-   ch.on('broadcast',{event:'p'},({payload})=>{if(!payload)return;if(payload.bye){delete peers[payload.id];return;}peers[payload.id]={p:payload.s||{},t:Date.now()};});
-   await new Promise((res,rej)=>{const to=setTimeout(()=>rej({code:'timeout'}),8000);
-    ch.subscribe((s,err)=>{if(s==='SUBSCRIBED'){clearTimeout(to);res();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(to);console.warn('room',s,err);rej({code:s,message:err&&err.message});}});});
-   const flush=()=>{if(!alive)return;ch.send({type:'broadcast',event:'p',payload:{id:MID,s:st}});last=Date.now();dirty=false;};
-   const tm=setInterval(()=>{if(dirty||Date.now()-last>2000)flush();},NET_MS);
-   flush();
-   addEventListener('pagehide',()=>{if(alive)ch.send({type:'broadcast',event:'p',payload:{id:MID,bye:1}});});
+   joined=true;
+   const peers={},st={};let dirty=true,alive=true,last=0,since=null,maxTs='',busy=false;
+   async function sync(){
+    if(!alive||busy)return;busy=true;
+    const send=dirty||Date.now()-last>2000;
+    if(send){dirty=false;last=Date.now();}
+    try{
+     const {data,error}=await sb.rpc('rs_sync',{p_room:name,p_peer:MID,p_state:send?st:null,p_since:since});
+     if(error)throw error;
+     window.__netErr=null;const now=Date.now();
+     for(const r of data||[]){
+      if(r.o_state&&r.o_state.__bye)delete peers[r.o_peer];
+      else peers[r.o_peer]={p:r.o_state||{},t:now};
+      if(String(r.o_ts)>maxTs)maxTs=String(r.o_ts);
+     }
+     if(maxTs)since=new Date(Date.parse(maxTs)-1000).toISOString();
+    }catch(e){if(send)dirty=true;window.__netErr='HTTP: '+msg(e);throw e;}
+    finally{busy=false;}
+   }
+   try{await sync();}catch(e){joined=false;alive=false;throw {code:'http',message:msg(e)};}
+   const tm=setInterval(()=>{sync().catch(()=>{});},NET_MS);
+   const bye=()=>{try{fetch(SUPABASE_URL+'/rest/v1/rpc/rs_sync',{method:'POST',keepalive:true,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_room:name,p_peer:MID,p_state:{__bye:'1'},p_since:null})});}catch(e){}};
+   addEventListener('pagehide',()=>{if(alive)bye();});
    return{
     peers(){const now=Date.now(),out=[{kind:'viewer',peer:MID,presence:st,sameTab:true}];
      for(const id in peers){if(now-peers[id].t>7000){delete peers[id];continue;}out.push({kind:'viewer',peer:id,presence:peers[id].p,sameTab:false});}return out;},
     async presence(patch){for(const k in patch){if(patch[k]===null)delete st[k];else st[k]=patch[k];}dirty=true;},
-    async leave(){alive=false;clearInterval(tm);try{await ch.send({type:'broadcast',event:'p',payload:{id:MID,bye:1}});}catch(e){}sb.removeChannel(ch);}
+    async leave(){alive=false;clearInterval(tm);bye();joined=false;pollCounts();}
    };
   }
  };
- window.claude={use:async()=>{await ready;return API;}};
+ window.claude={use:async()=>API};
 })();
 </script>
 <script>
