@@ -240,12 +240,12 @@ input[type=range]{width:90%;height:40px}
 <div id="reveal" class="ov"><div id="rvBox"></div></div>
 <div id="end" class="ov"><div class="panel" id="endBox"></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 /* ===== XARXA PER A GITHUB PAGES: Supabase Realtime =====
    Enganxa aquí les teves dues dades de Supabase (Project Settings -> API). */
-const SUPABASE_URL='https://mnttvyulxdoldfhsdeej.supabase.co/rest/v1/';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1udHR2eXVseGRvbGRmaHNkZWVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjEwNDUsImV4cCI6MjExMjIzNzA0NX0.FY3eHu9YLxgIfJeU9yITmnecAwc-LauU9zMa0tqxtgs';
+const SUPABASE_URL='https://mnttvyulxdoldfhsdeej.supabase.co';
+const SUPABASE_KEY='sb_publishable_IxAjYVDw7MVTTGapgkXKug_nUUgQMkw';
 const NET_MS=220;      /* cada quants ms s'envia l'estat (més alt = menys missatges) */
 (function(){
  if((window.claude&&window.claude.use)||!window.supabase||SUPABASE_URL.indexOf('PEGA')===0)return;
@@ -257,7 +257,7 @@ const NET_MS=220;      /* cada quants ms s'envia l'estat (més alt = menys missa
   lobby=sb.channel('lobby',{config:{presence:{key:MID}}});
   lobby.on('presence',{event:'sync'},()=>cbs.forEach(f=>{try{f();}catch(e){}}));
   const to=setTimeout(res,8000);
-  lobby.subscribe(async s=>{if(s==='SUBSCRIBED'){try{await lobby.track({srv:null});}catch(e){}clearTimeout(to);res();}});
+  lobby.subscribe(async (s,err)=>{if(s==='SUBSCRIBED'){window.__netErr=null;try{await lobby.track({srv:null});}catch(e){}clearTimeout(to);res();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){window.__netErr=s+(err&&err.message?': '+err.message:'');console.warn('lobby',window.__netErr);cbs.forEach(f=>{try{f();}catch(e){}});}});
  });
  const API={
   peers:lobbyPeers,
@@ -268,7 +268,7 @@ const NET_MS=220;      /* cada quants ms s'envia l'estat (més alt = menys missa
    const peers={};const st={};let dirty=false,alive=true,last=0;
    ch.on('broadcast',{event:'p'},({payload})=>{if(!payload)return;if(payload.bye){delete peers[payload.id];return;}peers[payload.id]={p:payload.s||{},t:Date.now()};});
    await new Promise((res,rej)=>{const to=setTimeout(()=>rej({code:'timeout'}),8000);
-    ch.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(to);res();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(to);rej({code:s});}});});
+    ch.subscribe((s,err)=>{if(s==='SUBSCRIBED'){clearTimeout(to);res();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(to);console.warn('room',s,err);rej({code:s,message:err&&err.message});}});});
    const flush=()=>{if(!alive)return;ch.send({type:'broadcast',event:'p',payload:{id:MID,s:st}});last=Date.now();dirty=false;};
    const tm=setInterval(()=>{if(dirty||Date.now()-last>2000)flush();},NET_MS);
    flush();
@@ -337,7 +337,7 @@ const EMB={x:RK.ajt.cx,y:RK.ajt.cy-10};
 const SPEED=270,KILL_R=100,REP_R=130,USE_R=95,VENT_R=80;
 const KILL_CD=22000,KILL_FIRST=12000,SAB_CD=28000,SAB_FIRST=15000,FLOOD_T=40000;
 const DISC=15000,VOTE=45000,EJECT=6000,TASKS_PER=4,MAXP=10;
-const SERVERS=[['banyoles-1','Estany'],['banyoles-2','La Draga'],['banyoles-3','La Farga'],['banyoles-4','Can Puig'],['banyoles-5','Plaça Major'],['banyoles-6','Puig de Montpudosa']];
+const SERVERS=[['banyoles-1','Estany'],['banyoles-2','La Draga'],['banyoles-3','La Farga'],['banyoles-4','Can Puig']];
 const TREES=[];{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<260;i++){const x=rnd()*W_W,y=rnd()*W_H;let ok=true;for(const r of WALK){if(x>r.x-40&&x<r.x+r.w+40&&y>r.y-40&&y<r.y+r.h+40){ok=false;break}}if(ok)TREES.push([x,y,18+rnd()*22]);}}
 
 /* ================== UTILS ================== */
@@ -457,7 +457,7 @@ function srvCount(name){if(!ROOM)return 0;return ROOM.peers().filter(p=>p.kind==
 function renderServers(){
  const box=$('#srvs');
  if(!ROOM){$('#netmsg').textContent="El joc en línia no està connectat (falta configurar Supabase al fitxer). Mentrestant, pots practicar amb bots.";box.innerHTML='';return;}
- $('#netmsg').textContent='Tria un servidor. Cada servidor és una partida de fins a 10 capgrossos.';
+ $('#netmsg').textContent=window.__netErr?('⚠ Error de connexió amb Supabase ('+window.__netErr+')'):'Tria un servidor. Cada servidor és una partida de fins a 10 capgrossos.';
  box.innerHTML='';
  for(const [k,n] of SERVERS){const c=srvCount(k);const b=document.createElement('button');b.className='srv'+(c>=MAXP?' full':'');
   b.innerHTML=`<b>Servidor ${n}</b><small>${c}/${MAXP} jugadors ${c>=MAXP?'· PLE':''}</small>`;
@@ -465,7 +465,7 @@ function renderServers(){
 }
 async function enterServer(k,n){
  try{const gr=await ROOM.join(k);NET={kind:'room',room:gr,name:n};ROOM.presence({srv:k}).catch(()=>{});}
- catch(e){toast('No s\'ha pogut entrar al servidor ('+(e&&e.code||'error')+')');return;}
+ catch(e){toast('No s\'ha pogut entrar al servidor ('+(e&&e.code||'error')+(e&&e.message?': '+e.message:'')+')');return;}
  startSession();}
 function enterLocal(){NET={kind:'local',p:{},name:'Pràctica amb bots'};MYID='pme';startSession();}
 function startSession(){G=null;H=null;amHost=false;lastRemoteG=null;off=0;joinAt=Date.now();ME.cg=null;ME.act=null;ME.vote=null;ME.chat=null;L.g=-1;L.pe=-1;L.done=new Set();L.spawned=false;lastPres='';
